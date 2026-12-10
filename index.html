@@ -1,64 +1,109 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ella's Unicorn Game</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ella's Unicorn Game</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff0f7,#eeeaff);font-family:"Trebuchet MS",system-ui;color:#493653}header{text-align:center;padding:18px}h1{margin:0;color:#8054a5;font-size:clamp(2rem,5vw,3rem)}main{max-width:1050px;margin:auto;padding:10px;display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.panel{background:#ffffffdf;border:3px solid white;border-radius:20px;padding:14px;box-shadow:0 6px 20px #684c7620}#art{width:100%;background:#fff;border:2px solid #ead9f0;border-radius:15px}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}button,select{font:inherit;border:2px solid #d8c4e6;border-radius:12px;padding:8px;background:white;color:#493653;cursor:pointer}button.primary{background:#8054a5;color:white}#palette{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.swatch{min-height:42px;font-weight:bold;border:3px solid white;box-shadow:0 0 0 1px #bba8c8}.selected{outline:3px solid #8054a5}#feedback{padding:10px;background:#f6efff;border-radius:12px;min-height:44px;margin:10px 0}#gallery{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.thumb{font-size:.8rem} .region{stroke:#493653;stroke-width:3;stroke-linejoin:round;cursor:pointer}.math{font-size:15px;font-weight:bold;text-anchor:middle;fill:#493653;paint-order:stroke;stroke:white;stroke-width:4px;pointer-events:none}@media(max-width:760px){main{grid-template-columns:1fr}}@media print{header p,.bar,#side,footer{display:none}main{display:block}.panel{border:0;box-shadow:none}}
-</style></head><body><header><h1>🦄 Ella's Unicorn Game ✨</h1><p>Solve the sums, pick a colour and make a magical picture!</p></header>
-<main><section class="panel"><div class="bar"><label>Picture <select id="scene"></select></label><label>Maths <select id="mode"><option value="mixed">Mixed</option><option value="add">Addition</option><option value="sub">Subtraction</option></select></label><label>Up to <select id="limit"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></label></div><h3 id="caption">Rainbow Valley</h3><svg id="art" viewBox="0 0 720 520" aria-label="Unicorn colouring picture"></svg><div class="bar" style="margin-top:10px"><button id="fresh">New sums</button><button id="clear">Clear picture</button><button onclick="print()">Print</button></div><small>Tap a numbered shape, solve its sum, then choose a colour.</small></section>
-<aside class="panel" id="side"><h2>Colour studio 🎨</h2><div id="question" style="font-size:1.4rem;font-weight:bold">Choose a shape!</div><div id="feedback">Tap a numbered area to begin.</div><div id="palette"></div><p><b>Progress:</b> <span id="progress">0 / 18</span></p><p><b>Stars:</b> <span id="stars">⭐ 0</span></p><h3>Your pictures</h3><div id="gallery"></div><button id="save">Save progress</button></aside></main><footer style="text-align:center;padding:15px">Made for Ella with a little magic 💜</footer>
+:root{--purple:#673a9a;--pink:#f6a9d4;--ink:#38244e;--panel:#fff9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#e8d7ff,#fff0f7);font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+header{text-align:center;padding:14px 10px 8px}h1{margin:0;color:#743eaa;font-size:clamp(2rem,5vw,3rem);text-shadow:2px 2px #fff}
+main{max-width:1200px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:12px}
+.panel{background:#ffffffeb;border:3px solid white;border-radius:20px;padding:12px;box-shadow:0 6px 20px #5c337b22}
+#sceneImage{display:block;width:100%;height:auto;border-radius:13px;border:2px solid #e2c8f3}
+#key{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.keyitem{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;background:#fff;border:2px solid #eee1f7;font-weight:700}
+.swatch{width:27px;height:27px;border-radius:7px;border:2px solid #6d557f;flex:none}
+#question{font-size:1.55rem;font-weight:900;text-align:center;background:#f8edff;border-radius:14px;padding:12px;margin:8px 0}
+#answers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.answer{font-size:1.25rem;font-weight:900;padding:12px}
+#feedback{min-height:48px;padding:10px;border-radius:12px;background:#fff2fa;margin:10px 0;font-weight:700;text-align:center}
+#progressOuter{height:16px;border-radius:20px;background:#eee2f6;overflow:hidden;margin:7px 0}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#e989c4,#9b70cf);transition:width .2s}
+button{cursor:pointer;border:2px solid #d7b9e9;background:#fff;color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-weight:800}
+button:disabled{opacity:.45;cursor:default}.primary{background:#7a48a8;color:white;border-color:#7a48a8;width:100%;margin-top:8px}
+#colourResult{display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-weight:800}
+.small{font-size:.85rem;color:#715c80}
+@media(max-width:800px){main{grid-template-columns:1fr}#key{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><h1>🦄 Ella's Unicorn Game ✨</h1><div>Solve the sums to reveal the colour key!</div></header>
+<main>
+<section class="panel">
+ <img id="sceneImage" src="assets/scene-rainbow.png" alt="Ella's unicorn colouring scene">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
+  <strong id="sceneName">Scene 1 · Rainbow Valley</strong>
+  <span class="small" id="sceneProgress">0 of 8 sums solved</span>
+ </div>
+ <div id="progressOuter"><div id="progress"></div></div>
+ <p class="small">When all the sums are correct, your next magical scene will appear.</p>
+</section>
+<aside class="panel">
+ <h2 style="margin:0 0 6px">Colour key 🎨</h2>
+ <div id="key"></div>
+ <div id="question">Ready?</div>
+ <div id="answers"></div>
+ <div id="feedback" aria-live="polite">Choose the correct answer. The matching colour is revealed automatically.</div>
+ <div id="colourResult">Your colour: <span class="swatch" id="resultSwatch" style="background:#fff"></span><span id="resultName">—</span></div>
+ <button class="primary" id="next" disabled>Next sum</button>
+ <button id="restart" style="width:100%;margin-top:7px">Start again</button>
+ <p class="small">Addition and subtraction questions use the same fixed colour key.</p>
+</aside>
+</main>
 <script>
-const C=[["Pink","#ffb6d5"],["Lilac","#cdb5f2"],["Blue","#a9ddf7"],["Mint","#aee8cf"],["Yellow","#ffe58a"],["Peach","#ffc49f"],["Purple","#aa8bd4"],["Green","#9ccc83"],["Coral","#f28f9b"],["Cream","#fff0c9"],["Aqua","#8edbd5"],["White","#fff"]];
-const shapes=[
-["M170 335 Q225 270 315 300 Q380 320 420 405 L180 420Z","Body",290,365],
-["M310 290 Q330 225 375 210 L420 230 Q405 285 370 330Z","Neck",365,275],
-["M375 210 Q400 165 450 185 Q490 210 465 250 Q435 275 395 245Z","Head",430,220],
-["M185 345 Q175 390 185 430 L215 430 Q230 380 220 340Z","Back leg",200,390],
-["M235 350 Q230 390 240 430 L270 430 Q275 385 270 345Z","Back leg",250,390],
-["M330 340 Q320 390 330 430 L360 430 Q370 385 365 330Z","Front leg",345,390],
-["M375 330 Q375 385 390 430 L420 430 Q415 375 410 315Z","Front leg",400,390],
-["M390 210 Q350 175 375 140 Q405 155 420 190 Q445 145 470 175 L455 215Z","Mane",415,180],
-["M450 195 Q485 165 510 200 Q495 230 465 250Z","Mane",480,215],
-["M175 330 Q130 300 145 250 Q180 270 195 305 Q220 265 245 290 L225 345Z","Tail",190,300],
-["M430 185 L450 115 L468 190Z","Horn",450,155],
-["M435 230 Q445 220 455 230 Q445 240 435 230Z","Ear",445,230],
-["M480 265 Q500 255 515 270 Q500 285 480 275Z","Flower",500,270],
-["M525 355 Q545 320 565 355 Q585 320 605 355Z","Cloud",565,350],
-["M55 390 Q85 345 115 390 Q145 345 175 390Z","Flowers",115,380],
-["M555 110 Q600 55 645 110 Q680 125 660 155 L545 155Z","Cloud",600,120],
-["M65 145 Q95 105 125 145 Q150 165 125 185 L60 185Z","Cloud",95,155],
-["M500 430 Q560 395 625 430Z","Hill",560,420]
+const key=[
+ {n:12,name:"Pink",hex:"#f5a5d2"},
+ {n:15,name:"Purple",hex:"#b991e6"},
+ {n:18,name:"Blue",hex:"#80c8f2"},
+ {n:21,name:"Yellow",hex:"#ffe16b"},
+ {n:24,name:"Green",hex:"#a6df75"},
+ {n:27,name:"Orange",hex:"#f6ae55"},
+ {n:30,name:"Light blue",hex:"#a9e4f5"},
+ {n:33,name:"Lilac",hex:"#d9b9ed"}
 ];
-const scenes=["Rainbow Valley","Castle Cloud Kingdom","Enchanted Forest","Moonlight Meadow","Butterfly Festival","Royal Garden","Under the Sea of Stars","Candy Cloud Carnival"];
-let scene=0,mode="mixed",limit=20,selected=-1,stars=0,regions=[];
-const $=x=>document.getElementById(x);
-function rand(n){return Math.floor(Math.random()*n)+1}
-function sum(){let a,b,op,ans;if(mode==="add"||(mode==="mixed"&&Math.random()<.5)){a=rand(limit);b=rand(limit);if(a+b>limit)b=Math.max(1,limit-a);op="+";ans=a+b}else{a=rand(limit);b=rand(a);op="−";ans=a-b}return {text:`${a} ${op} ${b} = ?`,ans}}
-function draw(){ $("caption").textContent=scenes[scene];let svg=$("art");svg.innerHTML=`<rect width="720" height="520" rx="18" fill="#fffdfd"/>`;
- // themed scene details behind the unicorn
- let decor=[
- `<path d="M0 450 Q150 390 300 455 T720 445" fill="#f4f0ff" stroke="#493653" stroke-width="3"/><path d="M40 235 Q140 70 240 235 M60 235 Q140 105 220 235" fill="none" stroke="#e6a6d1" stroke-width="12"/>`,
- `<path d="M35 410V210h140v200M25 210l80-80 80 80" fill="#f9d9ef" stroke="#493653" stroke-width="4"/><path d="M75 275h35v55H75z" fill="white" stroke="#493653" stroke-width="3"/>`,
- `<path d="M25 420Q65 260 130 420M590 420Q640 250 695 420" fill="#c4e8c6" stroke="#493653" stroke-width="4"/><path d="M60 420v-90m580 90v-90" stroke="#493653" stroke-width="9"/>`,
- `<path d="M550 105a48 48 0 1 0 65 65a55 55 0 0 1-65-65" fill="#ffe58a" stroke="#493653" stroke-width="3"/>`,
- `<path d="M45 180q35-70 70 0q35-70 70 0q-70 60-140 0" fill="#f8c8e4" stroke="#493653" stroke-width="3"/>`,
- `<path d="M30 420q50-100 100 0m480 0q50-100 100 0" fill="#c6e9b8" stroke="#493653" stroke-width="3"/>`,
- `<path d="M70 420q70-75 140 0m320 0q70-75 140 0" fill="#b5e5f4" stroke="#493653" stroke-width="4"/>`,
- `<path d="M25 190q65-80 130 0m410 0q65-80 130 0" fill="#f8d4a9" stroke="#493653" stroke-width="4"/>`
- ][scene];
- svg.insertAdjacentHTML("beforeend",decor);
- // subtle pose changes by scene; the unicorn silhouette remains clean and region based.
- let group=document.createElementNS("http://www.w3.org/2000/svg","g");
- if(scene===2||scene===6)group.setAttribute("transform","translate(25 0) scale(.94 1)");
- if(scene===3)group.setAttribute("transform","translate(0 12)");
- svg.append(group);regions=shapes.map((s,i)=>({...sum(),done:false,colour:"#fff",name:s[1],d:s[0],x:s[2],y:s[3]}));
- regions.forEach((r,i)=>{let p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",r.d);p.setAttribute("fill",r.colour);p.setAttribute("class","region");p.addEventListener("click",()=>pick(i));group.append(p);r.el=p;let t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",r.x);t.setAttribute("y",r.y);t.setAttribute("class","math");t.textContent=r.text;group.append(t);r.label=t});
- selected=-1;$("question").textContent="Choose a shape!";$("feedback").textContent="Tap a numbered area to begin.";update();gallery()}
-function pick(i){if(regions[i].done)return;selected=i;$("question").textContent=regions[i].text;let ans=prompt("Solve this sum:\n"+regions[i].text);if(ans===null)return;if(Number(ans.trim())!==regions[i].ans){$("feedback").textContent="Not quite — try again! 💜";return}$("feedback").textContent="Correct! Now choose a colour. ✨";$("palette").dataset.ready="yes";update()}
-function paint(i){if(selected<0)return;let r=regions[selected];r.done=true;r.colour=C[i][1];r.el.setAttribute("fill",r.colour);stars++;selected=-1;$("question").textContent="Choose another shape!";$("feedback").textContent=regions.every(x=>x.done)?"🎉 You coloured the whole picture! Amazing, Ella!":"Brilliant! That's correct! ✨";update()}
-function update(){$("progress").textContent=regions.filter(r=>r.done).length+" / "+regions.length;$("stars").textContent="⭐ "+stars;$("palette").innerHTML="";C.forEach((c,i)=>{let b=document.createElement("button");b.className="swatch";b.style.background=c[1];b.textContent=c[0];b.onclick=()=>paint(i);$("palette").append(b)})}
-function gallery(){$("gallery").innerHTML="";scenes.forEach((s,i)=>{let b=document.createElement("button");b.className="thumb";b.textContent=(i+1)+". "+s;b.onclick=()=>{scene=i;$("scene").value=i;draw()};$("gallery").append(b)})}
-scenes.forEach((s,i)=>{let o=document.createElement("option");o.value=i;o.textContent=s;$("scene").append(o)});
-$("scene").onchange=e=>{scene=+e.target.value;draw()};$("mode").onchange=e=>{mode=e.target.value;draw()};$("limit").onchange=e=>{limit=+e.target.value;draw()};
-$("fresh").onclick=()=>{regions.forEach(r=>Object.assign(r,sum()));regions.forEach(r=>r.label.textContent=r.text);$("feedback").textContent="New sums ready!";selected=-1};
-$("clear").onclick=()=>{regions.forEach(r=>{r.done=false;r.colour="#fff";r.el.setAttribute("fill","#fff")});selected=-1;update();$("feedback").textContent="Picture cleared — ready to colour again!"};
-$("save").onclick=()=>{try{localStorage.setItem("ellas-unicorn-game",JSON.stringify({scene,stars}));$("feedback").textContent="Saved on this device!";}catch(e){$("feedback").textContent="Saving isn't available in this browser."}};
-draw();
+const scenes=[
+ {name:"Rainbow Valley",img:"assets/scene-rainbow.png"},
+ {name:"Castle Cloud Kingdom",img:"assets/scene-castle.png"}
+];
+const $=id=>document.getElementById(id);
+let scene=0,round=0,done=false,mode="add",questions=[];
+function makeQuestions(){
+ const targets=[12,15,18,21,24,27,30,33];
+ questions=targets.map((answer,i)=>{
+  let a,b,op;
+  if(i%2===0){a=Math.min(answer-1,Math.max(1,Math.floor(answer*.55)));b=answer-a;op="+"}
+  else {a=answer+Math.min(5,answer-1);b=a-answer;op="−"}
+  return {a,b,op,answer};
+ });
+}
+function drawKey(){
+ $("key").innerHTML="";
+ key.forEach(k=>{let d=document.createElement("div");d.className="keyitem";d.innerHTML=`<span class="swatch" style="background:${k.hex}"></span><span>${k.n} = ${k.name}</span>`;$("key").append(d)});
+}
+function show(){
+ if(scene>=scenes.length){$("question").textContent="You did it!";$("answers").innerHTML="";$("feedback").textContent="Amazing work! You've completed all the magical scenes."; $("next").disabled=true;return}
+ const q=questions[round];done=false;
+ $("sceneImage").src=scenes[scene].img;$("sceneName").textContent=`Scene ${scene+1} · ${scenes[scene].name}`;
+ $("sceneProgress").textContent=`${round} of ${questions.length} sums solved`;
+ $("progress").style.width=(round/questions.length*100)+"%";
+ $("question").textContent=`${q.a} ${q.op} ${q.b} = ?`;
+ $("answers").innerHTML="";
+ let opts=new Set([q.answer]);while(opts.size<4){opts.add([12,15,18,21,24,27,30,33][Math.floor(Math.random()*8)])}
+ [...opts].sort(()=>Math.random()-.5).forEach(n=>{let b=document.createElement("button");b.className="answer";b.textContent=n;b.onclick=()=>check(n);$("answers").append(b)});
+ $("feedback").textContent="Choose the answer to reveal its colour.";
+ $("resultSwatch").style.background="#fff";$("resultName").textContent="—";$("next").disabled=true;
+}
+function check(n){
+ if(done)return;const q=questions[round];
+ if(n!==q.answer){$("feedback").textContent="Not quite — try again! 💜";return}
+ done=true;const c=key.find(x=>x.n===q.answer);
+ $("feedback").textContent=`Correct! ${q.answer} is ${c.name}. That's your colour! ✨`;
+ $("resultSwatch").style.background=c.hex;$("resultName").textContent=c.name;
+ $("answers").querySelectorAll("button").forEach(b=>{b.disabled=true;if(Number(b.textContent)===q.answer)b.style.background=c.hex});
+ $("next").disabled=false;
+}
+$("next").onclick=()=>{
+ if(!done)return;round++;
+ if(round>=questions.length){scene++;round=0;if(scene>=scenes.length){show();return}makeQuestions();drawKey();$("feedback").textContent="Scene complete! A new magical picture is ready."; }
+ show();
+};
+$("restart").onclick=()=>{scene=0;round=0;makeQuestions();drawKey();show()};
+makeQuestions();drawKey();show();
 </script></body></html>

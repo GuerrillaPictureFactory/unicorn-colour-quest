@@ -1,14 +1,14 @@
 # Ella's Unicorn Game
 
-A self-contained browser game with eight themed colouring scenes, maths modes (addition, subtraction and mixed), number ranges, colour palette, progress, save and print.
+This is a first working game package with a fixed answer-to-colour key, multiple-choice maths questions, progress, and scene progression.
 
-## Publish with GitHub Pages
-1. Unzip this package on your computer.
+## Publish to GitHub Pages
+1. Unzip the package.
 2. Open https://github.com/GuerrillaPictureFactory/unicorn-colour-quest
 3. Choose **Add file → Upload files**.
-4. Upload `index.html` from the unzipped folder (not just the ZIP file).
-5. Commit to the `main` branch.
-6. Open **Settings → Pages**. Choose **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
+4. Upload `index.html` and the `assets` folder (including both PNG images).
+5. Commit the changes to `main`.
+6. Open **Settings → Pages** and set **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
 7. Visit https://guerrillapicturefactory.github.io/unicorn-colour-quest/
 
-The game has no external dependencies. Save progress is stored in the browser on the device used to play.
+Note: this package currently implements the answer-to-colour quiz and scene progression. The supplied artwork is displayed as the scene illustration; individual illustration regions are not yet independently recoloured by the game.
