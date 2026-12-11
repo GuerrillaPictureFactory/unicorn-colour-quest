@@ -2,16 +2,22 @@
 <title>Ella's Unicorn Game</title><style>
 :root{--ink:#3e2b50;--purple:#7546a4;--pale:#f6edfc}*{box-sizing:border-box}
 body{margin:0;background:#f2e8fb;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
-header{text-align:center;padding:10px}h1{margin:0;color:var(--purple);font-size:clamp(1.8rem,4vw,2.5rem)}
-main{max-width:1480px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(300px,.82fr);gap:12px;align-items:start}
-.panel{background:#fff;border:2px solid #e1d0ee;border-radius:18px;padding:12px}
+header{text-align:center;padding:4px 8px;height:46px}h1{margin:0;color:var(--purple);font-size:clamp(1.5rem,3vw,2rem)}
+main{width:100%;max-width:1680px;height:calc(100dvh - 46px);margin:auto;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,340px);gap:10px;align-items:stretch}
+.panel{background:#fff;border:2px solid #e1d0ee;border-radius:16px;padding:8px;min-height:0}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border:2px solid #eadcf3;border-radius:12px;padding:6px}.group b{font-size:.9rem;margin:0 4px}
 button{font:inherit;font-weight:800;color:var(--ink);background:#fff;border:2px solid #d9c5e8;border-radius:10px;padding:8px 10px;cursor:pointer}
 button.active{background:var(--purple);color:white;border-color:var(--purple)}button:disabled{opacity:.45;cursor:default}
-#sceneTitle{font-weight:900;margin:4px 0 8px}
-#stage{position:relative;width:100%;border:2px solid #d9bce9;border-radius:13px;overflow:hidden;background:white;line-height:0}
-#pic{display:block;width:100%;height:auto;touch-action:pan-y}
-#progress{font-weight:900;margin-top:8px}
+#sceneTitle{font-weight:900;margin:2px 0 5px}
+#stage{position:relative;width:100%;height:calc(100% - 42px);border:2px solid #d9bce9;border-radius:13px;overflow:hidden;background:white;line-height:0;display:flex;align-items:center;justify-content:center}
+#pic{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;touch-action:pan-y}
+#progress{font-weight:900;margin-top:5px;line-height:1.1}
+#options{display:grid;gap:7px}
+#options .group{padding:5px;gap:4px}
+#options button{padding:6px 8px}
+#key{gap:5px}
+.keybtn{padding:5px;font-size:.92rem}
+.swatch{width:22px;height:22px}
 .sceneButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px}.sceneButtons button{font-size:.9rem}
 #key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .keybtn{display:flex;align-items:center;gap:7px;text-align:left;padding:7px;min-width:0}
@@ -21,7 +27,19 @@ button.active{background:var(--purple);color:white;border-color:var(--purple)}bu
 #finished{display:none;position:fixed;inset:0;background:#3b275988;z-index:20;align-items:center;justify-content:center;padding:20px}
 #finished.show{display:flex}#finished .card{background:#fff;border:6px solid #efb4d8;border-radius:26px;padding:28px;text-align:center;max-width:520px;box-shadow:0 15px 45px #24133466}
 #finished h2{font-size:clamp(2.5rem,8vw,4rem);margin:0;color:var(--purple)}#finished p{font-size:1.2rem;font-weight:800}
-@media(max-width:850px){main{grid-template-columns:1fr}}
+@media(max-width:850px){
+ main{height:auto;min-height:calc(100dvh - 46px);grid-template-columns:1fr}
+ #stage{height:auto;min-height:0}
+ #pic{width:100%;height:auto;max-height:62svh}
+ aside.panel{display:block}
+}
+@media(min-width:851px) and (max-height:680px){
+ header{height:38px}main{height:calc(100dvh - 38px)}
+ #pic{max-height:calc(100dvh - 100px)}
+ #options{gap:4px}#options button{padding:4px 6px}
+ #selected,#message{padding:6px;margin-top:5px;min-height:34px}
+ #sum{padding:6px;margin-top:5px;font-size:1.25rem}
+}
 </style></head><body>
 <header><h1>🦄 Ella's Unicorn Game ✨</h1></header>
 <main><section class="panel">
@@ -99,19 +117,20 @@ function render(){
 function detectRegions(){
  const w=720,h=720,total=w*h,data=base.data;
  regionLabels=new Int32Array(total);regionLabels.fill(-1);regionPixels=[];regionTotal=0;
- // Treat dark ink as walls. Close gaps up to about 10 pixels wide so an open
- // contour (like the forehead/neck in the screenshot) cannot flood into its neighbour.
- const radius=5,ink=new Uint8Array(total);
- for(let k=0;k<total;k++){let q=k*4;ink[k]=(data[q]<180&&data[q+1]<180&&data[q+2]<180)?1:0}
- const dh=new Uint8Array(total),dv=new Uint8Array(total),eh=new Uint8Array(total),closed=new Uint8Array(total);
- // Horizontal dilation
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let dx=-radius;dx<=radius;dx++){let xx=x+dx;if(xx>=0&&xx<w&&ink[y*w+xx]){v=1;break}}dh[y*w+x]=v}
- // Vertical dilation
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let dy=-radius;dy<=radius;dy++){let yy=y+dy;if(yy>=0&&yy<h&&dh[yy*w+x]){v=1;break}}dv[y*w+x]=v}
- // Horizontal erosion; outside image treated as wall so edge sky remains a valid region.
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let dx=-radius;dx<=radius;dx++){let xx=x+dx;if(xx>=0&&xx<w&&!dv[y*w+xx]){v=0;break}}eh[y*w+x]=v}
- // Vertical erosion
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let dy=-radius;dy<=radius;dy++){let yy=y+dy;if(yy>=0&&yy<h&&!eh[yy*w+x]){v=0;break}}closed[y*w+x]=v}
+ // Light 3x3 repair only: avoid the broad closing that merged neighbouring details.
+ const ink=new Uint8Array(total);
+ for(let k=0;k<total;k++){let q=k*4;ink[k]=(data[q]<175&&data[q+1]<175&&data[q+2]<175)?1:0}
+ const dil=new Uint8Array(total),closed=new Uint8Array(total);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  let k=y*w+x,v=0;
+  for(let dy=-1;dy<=1&&!v;dy++)for(let dx=-1;dx<=1;dx++)if(ink[k+dy*w+dx]){v=1;break}
+  dil[k]=v;
+ }
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  let k=y*w+x,v=1;
+  for(let dy=-1;dy<=1&&v;dy++)for(let dx=-1;dx<=1;dx++)if(!dil[k+dy*w+dx]){v=0;break}
+  closed[k]=v;
+ }
  const open=new Uint8Array(total);for(let k=0;k<total;k++)open[k]=closed[k]?0:1;
  const queue=new Int32Array(total);
  for(let seed=0;seed<total;seed++){
@@ -123,10 +142,8 @@ function detectRegions(){
    const ns=[x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1];
    for(const n of ns)if(n>=0&&regionLabels[n]===-1&&open[n]){regionLabels[n]=-2;queue[tail++]=n}
   }
-  // Include enclosed details and bounded edge-touching sky/cloud panels.
-  // Reject only the huge exterior-like component that indicates a genuine open contour.
-  const boundedEdgeRegion=touch&&tail<Math.floor(total*0.65);
-  if((!touch||boundedEdgeRegion)&&tail>=12){
+  // Only enclosed white regions are colourable; tiny enclosed details are retained.
+  if(!touch&&tail>=12){
    const id=regionPixels.length,px=new Int32Array(tail);
    for(let i=0;i<tail;i++){px[i]=queue[i];regionLabels[queue[i]]=id}
    regionPixels.push(px);
