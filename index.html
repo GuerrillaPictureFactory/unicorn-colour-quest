@@ -1,143 +1,155 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ella's Unicorn Game</title>
 <style>
-:root{--ink:#38234c;--purple:#7542a4;--pink:#ee8fc6;--paper:#fffaff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eadcff,#fff0f7);font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
-header{text-align:center;padding:13px 8px 6px}h1{margin:0;color:#743eaa;font-size:clamp(2rem,5vw,3rem);text-shadow:2px 2px #fff}
-main{max-width:1320px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.72fr);gap:12px}
-.panel{background:#ffffffed;border:3px solid white;border-radius:20px;padding:12px;box-shadow:0 7px 22px #56347720}
-#sceneName{font-size:1.1rem;font-weight:900;margin:0 0 8px}
-#pictureWrap{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;border:2px solid #d9b8ed;background:#fff}
-#baseImage{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-#overlay{position:absolute;inset:0;width:100%;height:100%}
-.region{fill:#ffffff;fill-opacity:.035;stroke:#fff;stroke-opacity:.05;stroke-width:2;cursor:pointer;transition:fill-opacity .15s,stroke-width .15s}
-.region:hover{fill:#ffe56c;fill-opacity:.32;stroke:#fff;stroke-opacity:.95;stroke-width:5}
-.region.selected{fill:#ffe56c;fill-opacity:.38;stroke:#ffcf28;stroke-width:8;stroke-dasharray:16 8;stroke-opacity:1}
-.region.coloured{fill-opacity:.58;stroke:#fff;stroke-opacity:.9;stroke-width:3;cursor:default}
-#key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.keybtn{display:flex;align-items:center;gap:8px;text-align:left;padding:7px;background:#fff;border:2px solid #e4d5ee;border-radius:12px;font-weight:800;min-width:0}
-.keybtn:disabled{opacity:1;cursor:default}.chip{width:28px;height:28px;border-radius:8px;border:2px solid #674c7a;flex:none}
-#instruction{font-size:.95rem;font-weight:700;background:#f7edff;padding:10px;border-radius:12px;margin:10px 0}
-#sum{font-size:1.65rem;font-weight:900;text-align:center;background:#fff1f8;border:2px solid #f1c5e1;border-radius:14px;padding:12px;min-height:58px}
-#feedback{min-height:52px;padding:10px;margin-top:8px;border-radius:12px;background:#f8f2ff;font-weight:700;text-align:center}
-#progressText{display:flex;justify-content:space-between;font-weight:800;font-size:.9rem;margin-top:10px}
-#bar{height:13px;border-radius:20px;background:#eadff2;overflow:hidden;margin-top:5px}#bar>div{height:100%;width:0;background:linear-gradient(90deg,#ed8fc6,#9364bd);transition:width .2s}
-.actions{display:flex;gap:8px;margin-top:10px}button{font:inherit;font-weight:800;border:2px solid #d8bce9;border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}button.primary{background:#7746a4;color:#fff;border-color:#7746a4;flex:1}button:disabled{opacity:.45;cursor:default}
-.small{font-size:.82rem;color:#765f84;line-height:1.35}
-@media(max-width:850px){main{grid-template-columns:1fr}.panel{padding:10px}#key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{--ink:#3c2850;--purple:#7443a1;--pale:#f7edff}
+*{box-sizing:border-box}body{margin:0;background:#f2e8fb;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+header{text-align:center;padding:10px 8px 4px}h1{margin:0;color:#7545a2;font-size:clamp(1.8rem,4vw,2.6rem)}
+main{max-width:1280px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.72fr);gap:12px}
+.panel{background:white;border:2px solid #e5d5f0;border-radius:18px;padding:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+label{font-weight:800;font-size:.9rem}select,button{font:inherit;border:2px solid #d9c4e8;border-radius:11px;padding:8px 10px;background:#fff;color:var(--ink);font-weight:800}
+#picture{position:relative;width:100%;aspect-ratio:1260/940;overflow:hidden;border:2px solid #d7bce9;border-radius:12px;background:white}
+#art,#hit{position:absolute;inset:0;width:100%;height:100%}#art{object-fit:fill}
+.hit{fill:#fff;fill-opacity:.015;stroke:transparent;stroke-width:3;cursor:pointer;pointer-events:all}
+.hit:hover{fill:#ffe36b;fill-opacity:.22;stroke:#fff;stroke-width:4}
+.hit.selected{fill:#ffe36b;fill-opacity:.35;stroke:#ffbd16;stroke-width:7;stroke-dasharray:13 7}
+.hit.done{fill-opacity:.78;stroke:#fff;stroke-width:3;cursor:default}
+#key{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.keybtn{display:flex;align-items:center;gap:7px;text-align:left;padding:7px;border:2px solid #e5d8ef;border-radius:11px;min-width:0}
+.keybtn:disabled{opacity:.55;cursor:default}.swatch{width:25px;height:25px;border:2px solid #614b71;border-radius:7px;flex:none}
+#selected{background:#f7efff;border-radius:12px;padding:9px;margin:10px 0;font-weight:800;min-height:44px}
+#sum{background:#fff1f8;border:2px solid #efc6df;border-radius:12px;text-align:center;font-size:1.55rem;font-weight:900;padding:10px}
+#message{min-height:46px;background:#f7f2fb;border-radius:11px;padding:9px;margin-top:8px;font-weight:700}
+#progress{font-weight:800;font-size:.9rem;margin-top:9px}
+button.primary{background:#7545a2;color:#fff;border-color:#7545a2}button:disabled{opacity:.45}
+.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1}
+small{display:block;color:#765f83;line-height:1.35;margin-top:9px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>🦄 Ella's Unicorn Game ✨</h1><div>Solve the sum, then choose the matching number in the colour key.</div></header>
+<header><h1>🦄 Ella's Unicorn Game ✨</h1></header>
 <main>
 <section class="panel">
- <div id="sceneName">Scene 1 · Rainbow Valley</div>
- <div id="pictureWrap">
-  <img id="baseImage" src="assets/rainbow-valley.png" alt="Unicorn colouring picture">
-  <svg id="overlay" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-label="Clickable colouring sections"></svg>
+ <div class="controls">
+  <label>Maths <select id="operation"><option value="add">Addition</option><option value="sub">Subtraction</option></select></label>
+  <label>Numbers up to <select id="range"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20" selected>20</option></select></label>
+  <label>Scene <select id="scene"><option value="0">Rainbow Valley</option><option value="1">Castle Garden</option></select></label>
  </div>
- <div id="progressText"><span id="progressLabel">0 of 14 sections coloured</span><span id="sceneCount">Scene 1 of 2</span></div>
- <div id="bar"><div id="barFill"></div></div>
- <p class="small">Tap a section in the picture. It will be outlined so you can see exactly which one you selected.</p>
+ <div id="picture">
+  <img id="art" src="assets/scene-rainbow.png" alt="Unicorn and rainbow colouring scene">
+  <svg id="hit" viewBox="276 0 1260 940" preserveAspectRatio="none"></svg>
+ </div>
+ <div id="progress">0 of 12 sections coloured</div>
+ <small>Some parts are already coloured. Click any white section to select it. You can change your selection whenever you like.</small>
 </section>
 <aside class="panel">
  <h2 style="margin:0 0 8px">🎨 Colour key</h2>
  <div id="key"></div>
- <div id="instruction">1. Select a section in the picture.</div>
- <div id="sum">Choose a section</div>
- <div id="feedback" aria-live="polite">Work out the answer, then tap the matching number and colour.</div>
- <div class="actions"><button id="clear" title="Clear the current scene">Clear scene</button><button class="primary" id="nextScene" disabled>Next scene</button></div>
- <button id="restart" style="width:100%;margin-top:8px">Start again</button>
- <p class="small">A correct colour fills the selected section. A wrong colour leaves it selected so you can try again.</p>
-</aside></main>
+ <div id="selected">Click a section in the picture.</div>
+ <div id="sum">—</div>
+ <div id="message">Work out the sum, then click the matching answer in the colour key.</div>
+ <div class="actions"><button id="clear">Clear scene</button><button class="primary" id="next" disabled>Next scene</button></div>
+ <button id="restart" style="width:100%;margin-top:7px">Start again</button>
+</aside>
+</main>
 <script>
-const palette=[
- {n:12,name:"Pink",hex:"#f5a5d2"},{n:15,name:"Purple",hex:"#b991e6"},
- {n:18,name:"Blue",hex:"#80c8f2"},{n:21,name:"Yellow",hex:"#ffe16b"},
- {n:24,name:"Green",hex:"#a6df75"},{n:27,name:"Orange",hex:"#f6ae55"},
- {n:30,name:"Light blue",hex:"#a9e4f5"},{n:33,name:"Lilac",hex:"#d9b9ed"}
+const colours=[
+ {n:1,name:"Pink",hex:"#f5a5d2"},{n:2,name:"Purple",hex:"#b991e6"},
+ {n:3,name:"Blue",hex:"#80c8f2"},{n:4,name:"Yellow",hex:"#ffe16b"},
+ {n:5,name:"Green",hex:"#a6df75"},{n:6,name:"Orange",hex:"#f6ae55"},
+ {n:7,name:"Light blue",hex:"#a9e4f5"},{n:8,name:"Lilac",hex:"#d9b9ed"}
 ];
-// Each segment has its own visible hit-area, sum, and matching colour-key answer.
-// Coordinates are in the artwork's 1536 x 1024 viewBox.
-const segmentDefs=[
- {name:"Rainbow pink band",d:"M282 188 Q410 90 565 170 Q660 215 765 365 L735 405 Q620 250 540 220 Q410 150 305 250Z",a:9,b:3,op:"+"},
- {name:"Rainbow yellow band",d:"M282 260 Q405 165 545 225 Q635 265 710 390 L680 430 Q600 310 530 280 Q410 220 300 320Z",a:8,b:7,op:"+"},
- {name:"Rainbow green band",d:"M282 330 Q400 245 535 285 Q610 310 665 415 L630 450 Q570 350 520 340 Q410 300 295 390Z",a:12,b:12,op:"+"},
- {name:"Rainbow blue band",d:"M285 400 Q400 315 520 350 Q585 370 630 450 L600 480 Q550 410 505 405 Q400 370 295 460Z",a:20,b:10,op:"+"},
- {name:"Unicorn tail",d:"M350 490 Q295 470 292 555 Q285 655 340 720 L410 805 Q330 850 295 770 Q250 690 270 560 Q285 470 350 490Z",a:9,b:6,op:"+"},
- {name:"Mane upper",d:"M755 120 Q850 65 970 115 Q1060 155 1115 205 Q1185 270 1230 210 Q1240 320 1130 335 Q1035 340 970 265 Q900 205 820 250 Q755 275 730 220Z",a:20,b:7,op:"+"},
- {name:"Mane middle",d:"M700 255 Q790 180 885 225 Q945 260 980 340 Q910 385 835 350 Q780 330 710 410 Q650 380 655 325Z",a:14,b:13,op:"+"},
- {name:"Mane lower",d:"M680 355 Q745 315 805 365 Q860 405 910 360 Q940 430 870 475 Q795 515 720 465 Q650 435 680 355Z",a:15,b:6,op:"+"},
- {name:"Unicorn horn",d:"M1075 15 Q1140 0 1230 10 L1170 175 Q1125 145 1075 15Z",a:18,b:12,op:"+"},
- {name:"Unicorn head",d:"M985 165 Q1030 105 1090 120 Q1170 140 1185 230 Q1205 320 1140 390 Q1080 445 1000 385 Q950 330 965 245Z",a:20,b:13,op:"+"},
- {name:"Unicorn body",d:"M530 500 Q620 445 740 490 Q830 515 915 550 Q990 575 1040 640 Q1000 720 905 745 Q770 765 650 710 Q540 665 505 585Z",a:12,b:18,op:"+"},
- {name:"Front left leg",d:"M635 660 Q700 670 750 660 L735 870 Q730 920 675 915 L645 890Z",a:9,b:9,op:"+"},
- {name:"Front right leg",d:"M815 685 Q875 690 925 670 L900 900 Q890 945 835 925 L805 900Z",a:11,b:10,op:"+"},
- {name:"Back leg",d:"M470 690 Q525 665 585 690 L560 900 Q550 945 490 925 L465 890Z",a:15,b:12,op:"+"},
- {name:"Castle",d:"M1180 320 L1260 320 L1260 405 L1355 405 L1355 320 L1435 320 L1435 620 L1180 620Z",a:20,b:7,op:"+"},
- {name:"Flower left",d:"M1120 700 Q1155 665 1190 700 Q1220 665 1255 700 Q1290 740 1250 780 Q1210 815 1170 790 Q1115 770 1120 700Z",a:15,b:12,op:"+"},
- {name:"Flower right",d:"M1320 700 Q1355 665 1390 700 Q1420 665 1460 700 Q1490 740 1450 780 Q1410 815 1370 790 Q1315 770 1320 700Z",a:14,b:10,op:"+"}
+// Paths follow the visible white panels of the supplied unicorn illustration.
+// Coordinates are in the original 1536 x 1024 artwork; only the illustration crop is shown.
+const defs=[
+ {name:"Cloud (left)",d:"M397 17 Q431 0 470 16 Q502 28 508 70 Q490 105 440 103 Q397 100 375 72 Q365 40 397 17Z",seed:0},
+ {name:"Cloud (top)",d:"M650 12 Q695 -5 738 16 Q780 38 774 83 Q750 115 700 104 Q655 99 635 70 Q630 35 650 12Z",seed:1},
+ {name:"Cloud (right)",d:"M1260 35 Q1300 8 1340 32 Q1380 55 1375 100 Q1350 130 1300 118 Q1250 105 1245 75 Q1238 50 1260 35Z",seed:2},
+ {name:"Unicorn head",d:"M1000 165 Q1030 115 1085 120 Q1140 125 1175 190 Q1200 240 1180 300 Q1160 355 1115 370 Q1070 380 1025 340 Q990 300 990 245Z",seed:3},
+ {name:"Unicorn neck",d:"M905 280 Q955 260 1005 285 Q1030 330 1040 405 Q1035 465 1005 495 Q955 475 915 430 Q890 365 905 280Z",seed:4},
+ {name:"Unicorn body",d:"M535 495 Q580 455 650 470 Q720 475 790 500 Q850 525 905 560 Q940 595 925 650 Q900 690 840 700 Q750 715 670 675 Q600 650 540 600 Q510 555 535 495Z",seed:5},
+ {name:"Front leg (left)",d:"M650 655 Q690 665 735 655 L730 860 Q725 905 680 905 L655 875Z",seed:6},
+ {name:"Front leg (right)",d:"M805 665 Q845 675 890 660 L880 865 Q875 910 830 905 L805 875Z",seed:7},
+ {name:"Back leg (left)",d:"M455 660 Q500 650 545 665 L530 865 Q525 910 480 900 L460 865Z",seed:0},
+ {name:"Back leg (right)",d:"M550 665 Q590 655 625 675 L615 860 Q610 900 570 900 L550 865Z",seed:1},
+ {name:"Castle centre",d:"M1185 335 L1250 335 L1250 405 L1350 405 L1350 335 L1410 335 L1410 615 L1185 615Z",seed:2},
+ {name:"Flower left",d:"M1125 700 Q1140 665 1175 690 Q1200 660 1225 695 Q1260 720 1240 765 Q1215 805 1175 790 Q1120 785 1115 745Z",seed:3},
+ {name:"Flower right",d:"M1320 700 Q1345 665 1375 690 Q1405 660 1435 695 Q1470 725 1450 765 Q1420 805 1380 790 Q1320 785 1315 745Z",seed:4}
 ];
-const scenes=[
- {name:"Rainbow Valley",src:"assets/rainbow-valley.png"},
- {name:"Castle Garden",src:"assets/castle-garden.png"}
-];
-let sceneIndex=0,selected=-1,segments=[],completed=0;
+const scenes=[{name:"Rainbow Valley",src:"assets/scene-rainbow.png"},{name:"Castle Garden",src:"assets/scene-castle.png"}];
+let selected=-1,sceneIndex=0,range=20,operation="add",parts=[],coloured=0;
 const $=id=>document.getElementById(id);
-function answerOf(s){return s.op==="+"?s.a+s.b:s.a-s.b}
-function buildKey(){
- $("key").innerHTML="";
- palette.forEach(c=>{
-  const b=document.createElement("button");b.className="keybtn";b.type="button";
-  b.innerHTML=`<span class="chip" style="background:${c.hex}"></span><span>${c.n} = ${c.name}</span>`;
-  b.dataset.answer=c.n;b.addEventListener("click",()=>chooseColour(c.n));$("key").append(b);
+function randomInt(n){return Math.floor(Math.random()*n)+1}
+function answerPalette(){
+ // Keep every key answer achievable for the selected operation and number range.
+ if(operation==="add"){
+   const all=Array.from({length:Math.max(0,2*range-1)},(_,i)=>i+2);
+   return Array.from({length:8},(_,i)=>all[Math.round(i*(all.length-1)/7)]);
+ }
+ return Array.from({length:Math.min(8,range+1)},(_,i)=>i);
+}
+function makeSum(){
+ const ans=keyValues[Math.floor(Math.random()*keyValues.length)];
+ let a,b;
+ if(operation==="add"){
+   const choices=[];
+   for(let x=1;x<=range;x++){const y=ans-x;if(y>=1&&y<=range)choices.push([x,y]);}
+   [a,b]=choices[Math.floor(Math.random()*choices.length)];
+ }else{
+   b=randomInt(range-ans+1)-1;
+   a=b+ans;
+ }
+ return {a,b,ans};
+}
+let keyValues=[];
+function drawKey(){
+ keyValues=answerPalette();$("key").innerHTML="";
+ keyValues.forEach((n,i)=>{
+  const c=colours[i],b=document.createElement("button");b.className="keybtn";
+  b.innerHTML=`<span class="swatch" style="background:${c.hex}"></span><span>${n} = ${c.name}</span>`;
+  b.onclick=()=>applyColour(n,i);$("key").append(b);
  });
 }
-function loadScene(){
- selected=-1;completed=0;
- $("baseImage").src=scenes[sceneIndex].src;
- $("sceneName").textContent=`Scene ${sceneIndex+1} · ${scenes[sceneIndex].name}`;
- $("sceneCount").textContent=`Scene ${sceneIndex+1} of ${scenes.length}`;
- const svg=$("overlay");svg.innerHTML="";
- segments=segmentDefs.map((s,i)=>({...s,answer:answerOf(s),colour:null,el:null}));
- segments.forEach((s,i)=>{
-  const p=document.createElementNS("http://www.w3.org/2000/svg","path");
-  p.setAttribute("d",s.d);p.setAttribute("class","region");p.setAttribute("tabindex","0");
-  p.setAttribute("aria-label",s.name);p.addEventListener("click",()=>selectSegment(i));
-  p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSegment(i)}});
-  svg.append(p);s.el=p;
+function makeParts(){
+ parts=defs.map((d,i)=>({...d,colour:null,sum:makeSum(),el:null}));
+ const svg=$("hit");svg.innerHTML="";
+ parts.forEach((p,i)=>{
+  const el=document.createElementNS("http://www.w3.org/2000/svg","path");
+  el.setAttribute("d",p.d);el.setAttribute("class","hit");el.setAttribute("tabindex","0");
+  el.setAttribute("aria-label",p.name);el.addEventListener("click",()=>selectPart(i));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPart(i)}});
+  svg.append(el);p.el=el;
  });
- updateProgress();$("nextScene").disabled=true;
- $("sum").textContent="Choose a section";$("instruction").textContent="1. Select a section in the picture.";
- $("feedback").textContent="Tap a section. It will be outlined in yellow, then solve its sum and choose the matching colour.";
+ selected=-1;coloured=0;updateProgress();$("next").disabled=true;
+ $("selected").textContent="Click a section in the picture.";$("sum").textContent="—";
+ $("message").textContent="Work out the sum, then click the matching answer in the colour key.";
 }
-function selectSegment(i){
- if(segments[i].colour)return;
+function selectPart(i){
+ if(parts[i].colour)return;
  selected=i;
- segments.forEach((s,j)=>s.el.classList.toggle("selected",j===i));
- const s=segments[i];
- $("instruction").textContent=`Selected: ${s.name}. Work out the sum, then choose its answer in the colour key.`;
- $("sum").textContent=`${s.a} ${s.op} ${s.b} = ?`;
- $("feedback").textContent="The yellow dashed outline shows the section you selected.";
+ parts.forEach((p,j)=>p.el.classList.toggle("selected",j===i));
+ const p=parts[i];p.sum=makeSum();
+ $("selected").textContent="Selected: "+p.name;
+ $("sum").textContent=`${p.sum.a} ${operation==="add"?"+":"−"} ${p.sum.b} = ?`;
+ $("message").textContent="Yellow outline shows your selected section. Choose its answer in the colour key.";
 }
-function chooseColour(n){
- if(selected<0){$("feedback").textContent="First click a section in the picture.";return}
- const s=segments[selected];
- if(n!==s.answer){$("feedback").textContent=`Not quite. ${s.a} ${s.op} ${s.b} is ${s.answer}. Try the ${s.answer} colour.`;return}
- const c=palette.find(x=>x.n===n);
- s.colour=c.hex;s.el.style.fill=c.hex;s.el.classList.remove("selected");s.el.classList.add("coloured");
- s.el.style.fillOpacity=".78";s.el.style.stroke="#ffffff";s.el.style.strokeOpacity=".98";
- $("feedback").textContent=`Correct! ${n} is ${c.name}. ${s.name} is now coloured ${c.name}.`;
- $("instruction").textContent="Great! Click another uncoloured section.";
- $("sum").textContent=`${s.a} ${s.op} ${s.b} = ${s.answer} ✓`;
- selected=-1;completed++;updateProgress();
- if(completed===segments.length){$("feedback").textContent="🎉 Wonderful! Every section is coloured. Your next scene is ready!";$("nextScene").disabled=sceneIndex>=scenes.length-1?true:false;}
+function applyColour(n,index){
+ if(selected<0){$("message").textContent="First click an uncoloured section in the picture.";return}
+ const p=parts[selected],c=colours[index];
+ if(n!==p.sum.ans){$("message").textContent=`Not quite. The answer is ${p.sum.ans}. Try that number in the colour key.`;return}
+ p.colour=c.hex;p.el.classList.remove("selected");p.el.classList.add("done");p.el.style.fill=c.hex;
+ $("message").textContent=`Correct! ${n} is ${c.name}. Click another section whenever you're ready.`;
+ $("selected").textContent=p.name+" coloured "+c.name+".";
+ $("sum").textContent=`${p.sum.a} ${operation==="add"?"+":"−"} ${p.sum.b} = ${p.sum.ans} ✓`;
+ selected=-1;coloured++;updateProgress();
+ if(coloured===parts.length){$("message").textContent="🎉 Scene complete! You can move on to the next picture.";$("next").disabled=sceneIndex>=scenes.length-1}
 }
-function updateProgress(){
- $("progressLabel").textContent=`${completed} of ${segments.length} sections coloured`;
- $("barFill").style.width=(completed/segments.length*100)+"%";
-}
-$("nextScene").onclick=()=>{if(completed!==segments.length||sceneIndex>=scenes.length-1)return;sceneIndex++;loadScene()};
+function updateProgress(){$("progress").textContent=`${coloured} of ${parts.length} sections coloured`;}
+function loadScene(){ $("art").src=scenes[sceneIndex].src;makeParts();drawKey();}
+$("operation").onchange=e=>{operation=e.target.value;loadScene()};
+$("range").onchange=e=>{range=Number(e.target.value);loadScene()};
+$("scene").onchange=e=>{sceneIndex=Number(e.target.value);loadScene()};
 $("clear").onclick=()=>loadScene();
-$("restart").onclick=()=>{sceneIndex=0;loadScene()};
-buildKey();loadScene();
+$("restart").onclick=()=>{sceneIndex=0;$("scene").value="0";loadScene()};
+$("next").onclick=()=>{if(coloured!==parts.length||sceneIndex>=scenes.length-1)return;sceneIndex++;$("scene").value=String(sceneIndex);loadScene()};
+loadScene();
 </script></body></html>
