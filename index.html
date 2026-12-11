@@ -47,13 +47,13 @@ const scenes=[
  {name:"Enchanted Woodland",file:"woodland.jpg"},
  {name:"River & Waterfall",file:"river.jpg"}
 ];
-const colours=[["Pink","#f5a5d2"],["Purple","#b991e6"],["Blue","#80c8f2"],["Yellow","#ffe16b"],["Green","#a6df75"],["Orange","#f6ae55"],["Light blue","#a9e4f5"],["Lilac","#d9b9ed"]];
+const colours=[["Red","#e84b4b"],["Orange","#f39a3c"],["Yellow","#ffdf4f"],["Green","#65b95a"],["Blue","#398bd4"],["Indigo","#4b4caa"],["Violet","#9255bd"],["Pink","#ef9bc9"]];
 let scene=0,range=5,op="add",selected=null,painted=0,regions=new Map(),regionCounter=0,answers=[];
 const $=id=>document.getElementById(id),canvas=$("pic"),ctx=canvas.getContext("2d",{willReadFrequently:true});
 let base=null,overlay=null,img=new Image(),selectedMask=null,completed=new Set();
 let regionLabels=null,regionPixels=[],regionTotal=0,selectedMaskSet=new Set();
 function makeAnswers(){
- let min=op==="add"?2:0,max=op==="add"?range*2:range,count=Math.min(8,max-min+1);
+ let min=op==="add"?2:0,max=range,count=Math.min(8,max-min+1);
  answers=Array.from({length:count},(_,i)=>Math.round(min+i*(max-min)/(count-1||1)));
 }
 function drawKey(){
@@ -61,8 +61,13 @@ function drawKey(){
  answers.forEach((v,i)=>{let b=document.createElement("button");b.className="keybtn";b.innerHTML=`<span class="swatch" style="background:${colours[i][1]}"></span><b>${v} = ${colours[i][0]}</b>`;b.onclick=()=>applyColour(v,i);$("key").append(b)});
 }
 function randomSum(ans){
- if(op==="add"){let pairs=[];for(let a=1;a<=range;a++){let b=ans-a;if(b>=1&&b<=range)pairs.push([a,b])}let [a,b]=pairs[Math.floor(Math.random()*pairs.length)];return {a,b,ans}}
- let b=Math.floor(Math.random()*(range-ans+1)),a=b+ans;return {a,b,ans};
+ if(op==="add"){
+  const pairs=[];for(let a=1;a<=range;a++){const b=ans-a;if(b>=1&&b<=range)pairs.push([a,b])}
+  const [a,b]=pairs[Math.floor(Math.random()*pairs.length)];
+  return {a,b,ans};
+ }
+ const b=Math.floor(Math.random()*(range-ans+1)),a=b+ans;
+ return {a,b,ans};
 }
 function loadScene(){
  selected=null;painted=0;regions.clear();completed.clear();regionCounter=0;selectedMask=null;selectedMaskSet.clear();
@@ -94,24 +99,40 @@ function render(){
 function detectRegions(){
  const w=720,h=720,total=w*h,data=base.data;
  regionLabels=new Int32Array(total);regionLabels.fill(-1);regionPixels=[];regionTotal=0;
- // Threshold dark ink into walls, then close one-pixel gaps from anti-aliasing/JPEG edges.
- const ink=new Uint8Array(total);
- for(let k=0;k<total;k++){let q=k*4;ink[k]=(data[q]<175&&data[q+1]<175&&data[q+2]<175)?1:0}
- const dil=new Uint8Array(total),closed=new Uint8Array(total);
- for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let k=y*w+x,v=0;for(let dy=-1;dy<=1&&!v;dy++)for(let dx=-1;dx<=1;dx++)if(ink[k+dy*w+dx]){v=1;break}dil[k]=v}
- for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let k=y*w+x,v=1;for(let dy=-1;dy<=1&&v;dy++)for(let dx=-1;dx<=1;dx++)if(!dil[k+dy*w+dx]){v=0;break}closed[k]=v}
+ // Treat dark ink as walls. Close gaps up to about 10 pixels wide so an open
+ // contour (like the forehead/neck in the screenshot) cannot flood into its neighbour.
+ const radius=5,ink=new Uint8Array(total);
+ for(let k=0;k<total;k++){let q=k*4;ink[k]=(data[q]<180&&data[q+1]<180&&data[q+2]<180)?1:0}
+ const dh=new Uint8Array(total),dv=new Uint8Array(total),eh=new Uint8Array(total),closed=new Uint8Array(total);
+ // Horizontal dilation
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let dx=-radius;dx<=radius;dx++){let xx=x+dx;if(xx>=0&&xx<w&&ink[y*w+xx]){v=1;break}}dh[y*w+x]=v}
+ // Vertical dilation
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let dy=-radius;dy<=radius;dy++){let yy=y+dy;if(yy>=0&&yy<h&&dh[yy*w+x]){v=1;break}}dv[y*w+x]=v}
+ // Horizontal erosion; outside image treated as wall so edge sky remains a valid region.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let dx=-radius;dx<=radius;dx++){let xx=x+dx;if(xx>=0&&xx<w&&!dv[y*w+xx]){v=0;break}}eh[y*w+x]=v}
+ // Vertical erosion
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let dy=-radius;dy<=radius;dy++){let yy=y+dy;if(yy>=0&&yy<h&&!eh[yy*w+x]){v=0;break}}closed[y*w+x]=v}
  const open=new Uint8Array(total);for(let k=0;k<total;k++)open[k]=closed[k]?0:1;
  const queue=new Int32Array(total);
  for(let seed=0;seed<total;seed++){
   if(regionLabels[seed]!==-1||!open[seed])continue;
   let head=0,tail=0,touch=false;queue[tail++]=seed;regionLabels[seed]=-2;
-  while(head<tail){let k=queue[head++],x=k%w,y=(k/w)|0;if(x===0||x===w-1||y===0||y===h-1)touch=true;
+  while(head<tail){
+   let k=queue[head++],x=k%w,y=(k/w)|0;
+   if(x===0||x===w-1||y===0||y===h-1)touch=true;
    const ns=[x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1];
    for(const n of ns)if(n>=0&&regionLabels[n]===-1&&open[n]){regionLabels[n]=-2;queue[tail++]=n}
   }
-  // Keep even small enclosed regions (horn tips, flower centres, eyes); ignore only open exterior.
-  if(!touch&&tail>=12){let id=regionPixels.length,px=new Int32Array(tail);for(let i=0;i<tail;i++){px[i]=queue[i];regionLabels[queue[i]]=id}regionPixels.push(px)}
-  else for(let i=0;i<tail;i++)regionLabels[queue[i]]=-3;
+  // Include enclosed details and bounded edge-touching sky/cloud panels.
+  // Reject only the huge exterior-like component that indicates a genuine open contour.
+  const boundedEdgeRegion=touch&&tail<Math.floor(total*0.65);
+  if((!touch||boundedEdgeRegion)&&tail>=12){
+   const id=regionPixels.length,px=new Int32Array(tail);
+   for(let i=0;i<tail;i++){px[i]=queue[i];regionLabels[queue[i]]=id}
+   regionPixels.push(px);
+  }else{
+   for(let i=0;i<tail;i++)regionLabels[queue[i]]=-3;
+  }
  }
  regionTotal=regionPixels.length;
 }

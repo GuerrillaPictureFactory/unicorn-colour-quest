@@ -1,9 +1,10 @@
-# Ella's Unicorn Game — Version 8
+# Ella's Unicorn Game — Version 9
 
-- All maths, number-range, scene and colour-key controls are in the right-hand panel, giving the picture more room.
-- All scene artwork has been reset to black-and-white line art with white fills. Nothing starts pre-coloured.
-- The region detector seals tiny one-pixel gaps in the linework before detecting enclosed regions, reducing bleed into neighbouring areas.
-- Small enclosed details (including horn and flower details) are retained as selectable regions.
-- Scene pictures preserve the existing display proportions and use the larger left-hand area.
+Changes:
+- Stronger contour repair: closes gaps up to approximately 10 pixels in the illustration linework before region detection, to prevent face/neck areas leaking into adjacent panels.
+- Sky and cloud panels that touch the image edge can now be selectable when they form a bounded region; huge open/exterior components are excluded.
+- Addition answer keys now stop at the selected maximum: Up to 10 gives sums no greater than 10 (for example, 7 + 3); Up to 15 and Up to 20 follow the same rule.
+- Colour key now includes a true rainbow spectrum: red, orange, yellow, green, blue, indigo and violet, plus pink for the unicorn.
+- All artwork still starts white.
 
-Upload `index.html` and the complete `assets` folder to the root of the GitHub Pages repository, replacing the previous files.
+Upload `index.html` and the full `assets` folder to the root of the GitHub Pages repository, replacing the previous files.
