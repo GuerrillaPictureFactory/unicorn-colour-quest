@@ -1,14 +1,17 @@
-# Ella's Unicorn Game
+# Ella's Unicorn Game — Version 3
 
-This is a first working game package with a fixed answer-to-colour key, multiple-choice maths questions, progress, and scene progression.
+## How to play
+1. Click a white/outlined section in the picture. The selected section is highlighted with a yellow dashed outline.
+2. Work out the sum shown in the right-hand panel.
+3. Click the matching answer in the colour key.
+4. The selected section fills with that colour. A wrong answer leaves the section selected so you can try again.
+5. Colour every section to unlock the next scene.
 
-## Publish to GitHub Pages
-1. Unzip the package.
-2. Open https://github.com/GuerrillaPictureFactory/unicorn-colour-quest
-3. Choose **Add file → Upload files**.
-4. Upload `index.html` and the `assets` folder (including both PNG images).
-5. Commit the changes to `main`.
-6. Open **Settings → Pages** and set **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
-7. Visit https://guerrillapicturefactory.github.io/unicorn-colour-quest/
+## Publish on GitHub Pages
+1. Unzip this package.
+2. In https://github.com/GuerrillaPictureFactory/unicorn-colour-quest choose **Add file → Upload files**.
+3. Upload `index.html` and the complete `assets` folder.
+4. Commit to `main`.
+5. Under **Settings → Pages**, choose **Deploy from a branch**, `main`, `/(root)`, then Save.
 
-Note: this package currently implements the answer-to-colour quiz and scene progression. The supplied artwork is displayed as the scene illustration; individual illustration regions are not yet independently recoloured by the game.
+This version uses two generated scene illustrations. The clickable colouring panels are interactive overlays aligned to the artwork.

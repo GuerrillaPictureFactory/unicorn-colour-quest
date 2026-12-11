@@ -2,108 +2,142 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ella's Unicorn Game</title>
 <style>
-:root{--purple:#673a9a;--pink:#f6a9d4;--ink:#38244e;--panel:#fff9ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#e8d7ff,#fff0f7);font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
-header{text-align:center;padding:14px 10px 8px}h1{margin:0;color:#743eaa;font-size:clamp(2rem,5vw,3rem);text-shadow:2px 2px #fff}
-main{max-width:1200px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:12px}
-.panel{background:#ffffffeb;border:3px solid white;border-radius:20px;padding:12px;box-shadow:0 6px 20px #5c337b22}
-#sceneImage{display:block;width:100%;height:auto;border-radius:13px;border:2px solid #e2c8f3}
-#key{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-.keyitem{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;background:#fff;border:2px solid #eee1f7;font-weight:700}
-.swatch{width:27px;height:27px;border-radius:7px;border:2px solid #6d557f;flex:none}
-#question{font-size:1.55rem;font-weight:900;text-align:center;background:#f8edff;border-radius:14px;padding:12px;margin:8px 0}
-#answers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.answer{font-size:1.25rem;font-weight:900;padding:12px}
-#feedback{min-height:48px;padding:10px;border-radius:12px;background:#fff2fa;margin:10px 0;font-weight:700;text-align:center}
-#progressOuter{height:16px;border-radius:20px;background:#eee2f6;overflow:hidden;margin:7px 0}
-#progress{height:100%;width:0;background:linear-gradient(90deg,#e989c4,#9b70cf);transition:width .2s}
-button{cursor:pointer;border:2px solid #d7b9e9;background:#fff;color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-weight:800}
-button:disabled{opacity:.45;cursor:default}.primary{background:#7a48a8;color:white;border-color:#7a48a8;width:100%;margin-top:8px}
-#colourResult{display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-weight:800}
-.small{font-size:.85rem;color:#715c80}
-@media(max-width:800px){main{grid-template-columns:1fr}#key{grid-template-columns:repeat(2,1fr)}}
-</style></head>
-<body>
-<header><h1>🦄 Ella's Unicorn Game ✨</h1><div>Solve the sums to reveal the colour key!</div></header>
+:root{--ink:#38234c;--purple:#7542a4;--pink:#ee8fc6;--paper:#fffaff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eadcff,#fff0f7);font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+header{text-align:center;padding:13px 8px 6px}h1{margin:0;color:#743eaa;font-size:clamp(2rem,5vw,3rem);text-shadow:2px 2px #fff}
+main{max-width:1320px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.72fr);gap:12px}
+.panel{background:#ffffffed;border:3px solid white;border-radius:20px;padding:12px;box-shadow:0 7px 22px #56347720}
+#sceneName{font-size:1.1rem;font-weight:900;margin:0 0 8px}
+#pictureWrap{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;border:2px solid #d9b8ed;background:#fff}
+#baseImage{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#overlay{position:absolute;inset:0;width:100%;height:100%}
+.region{fill:#ffffff;fill-opacity:.035;stroke:#fff;stroke-opacity:.05;stroke-width:2;cursor:pointer;transition:fill-opacity .15s,stroke-width .15s}
+.region:hover{fill:#ffe56c;fill-opacity:.32;stroke:#fff;stroke-opacity:.95;stroke-width:5}
+.region.selected{fill:#ffe56c;fill-opacity:.38;stroke:#ffcf28;stroke-width:8;stroke-dasharray:16 8;stroke-opacity:1}
+.region.coloured{fill-opacity:.58;stroke:#fff;stroke-opacity:.9;stroke-width:3;cursor:default}
+#key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.keybtn{display:flex;align-items:center;gap:8px;text-align:left;padding:7px;background:#fff;border:2px solid #e4d5ee;border-radius:12px;font-weight:800;min-width:0}
+.keybtn:disabled{opacity:1;cursor:default}.chip{width:28px;height:28px;border-radius:8px;border:2px solid #674c7a;flex:none}
+#instruction{font-size:.95rem;font-weight:700;background:#f7edff;padding:10px;border-radius:12px;margin:10px 0}
+#sum{font-size:1.65rem;font-weight:900;text-align:center;background:#fff1f8;border:2px solid #f1c5e1;border-radius:14px;padding:12px;min-height:58px}
+#feedback{min-height:52px;padding:10px;margin-top:8px;border-radius:12px;background:#f8f2ff;font-weight:700;text-align:center}
+#progressText{display:flex;justify-content:space-between;font-weight:800;font-size:.9rem;margin-top:10px}
+#bar{height:13px;border-radius:20px;background:#eadff2;overflow:hidden;margin-top:5px}#bar>div{height:100%;width:0;background:linear-gradient(90deg,#ed8fc6,#9364bd);transition:width .2s}
+.actions{display:flex;gap:8px;margin-top:10px}button{font:inherit;font-weight:800;border:2px solid #d8bce9;border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}button.primary{background:#7746a4;color:#fff;border-color:#7746a4;flex:1}button:disabled{opacity:.45;cursor:default}
+.small{font-size:.82rem;color:#765f84;line-height:1.35}
+@media(max-width:850px){main{grid-template-columns:1fr}.panel{padding:10px}#key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>🦄 Ella's Unicorn Game ✨</h1><div>Solve the sum, then choose the matching number in the colour key.</div></header>
 <main>
 <section class="panel">
- <img id="sceneImage" src="assets/scene-rainbow.png" alt="Ella's unicorn colouring scene">
- <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
-  <strong id="sceneName">Scene 1 · Rainbow Valley</strong>
-  <span class="small" id="sceneProgress">0 of 8 sums solved</span>
+ <div id="sceneName">Scene 1 · Rainbow Valley</div>
+ <div id="pictureWrap">
+  <img id="baseImage" src="assets/rainbow-valley.png" alt="Unicorn colouring picture">
+  <svg id="overlay" viewBox="0 0 1536 1024" preserveAspectRatio="none" aria-label="Clickable colouring sections"></svg>
  </div>
- <div id="progressOuter"><div id="progress"></div></div>
- <p class="small">When all the sums are correct, your next magical scene will appear.</p>
+ <div id="progressText"><span id="progressLabel">0 of 14 sections coloured</span><span id="sceneCount">Scene 1 of 2</span></div>
+ <div id="bar"><div id="barFill"></div></div>
+ <p class="small">Tap a section in the picture. It will be outlined so you can see exactly which one you selected.</p>
 </section>
 <aside class="panel">
- <h2 style="margin:0 0 6px">Colour key 🎨</h2>
+ <h2 style="margin:0 0 8px">🎨 Colour key</h2>
  <div id="key"></div>
- <div id="question">Ready?</div>
- <div id="answers"></div>
- <div id="feedback" aria-live="polite">Choose the correct answer. The matching colour is revealed automatically.</div>
- <div id="colourResult">Your colour: <span class="swatch" id="resultSwatch" style="background:#fff"></span><span id="resultName">—</span></div>
- <button class="primary" id="next" disabled>Next sum</button>
- <button id="restart" style="width:100%;margin-top:7px">Start again</button>
- <p class="small">Addition and subtraction questions use the same fixed colour key.</p>
-</aside>
-</main>
+ <div id="instruction">1. Select a section in the picture.</div>
+ <div id="sum">Choose a section</div>
+ <div id="feedback" aria-live="polite">Work out the answer, then tap the matching number and colour.</div>
+ <div class="actions"><button id="clear" title="Clear the current scene">Clear scene</button><button class="primary" id="nextScene" disabled>Next scene</button></div>
+ <button id="restart" style="width:100%;margin-top:8px">Start again</button>
+ <p class="small">A correct colour fills the selected section. A wrong colour leaves it selected so you can try again.</p>
+</aside></main>
 <script>
-const key=[
- {n:12,name:"Pink",hex:"#f5a5d2"},
- {n:15,name:"Purple",hex:"#b991e6"},
- {n:18,name:"Blue",hex:"#80c8f2"},
- {n:21,name:"Yellow",hex:"#ffe16b"},
- {n:24,name:"Green",hex:"#a6df75"},
- {n:27,name:"Orange",hex:"#f6ae55"},
- {n:30,name:"Light blue",hex:"#a9e4f5"},
- {n:33,name:"Lilac",hex:"#d9b9ed"}
+const palette=[
+ {n:12,name:"Pink",hex:"#f5a5d2"},{n:15,name:"Purple",hex:"#b991e6"},
+ {n:18,name:"Blue",hex:"#80c8f2"},{n:21,name:"Yellow",hex:"#ffe16b"},
+ {n:24,name:"Green",hex:"#a6df75"},{n:27,name:"Orange",hex:"#f6ae55"},
+ {n:30,name:"Light blue",hex:"#a9e4f5"},{n:33,name:"Lilac",hex:"#d9b9ed"}
+];
+// Each segment has its own visible hit-area, sum, and matching colour-key answer.
+// Coordinates are in the artwork's 1536 x 1024 viewBox.
+const segmentDefs=[
+ {name:"Rainbow pink band",d:"M282 188 Q410 90 565 170 Q660 215 765 365 L735 405 Q620 250 540 220 Q410 150 305 250Z",a:9,b:3,op:"+"},
+ {name:"Rainbow yellow band",d:"M282 260 Q405 165 545 225 Q635 265 710 390 L680 430 Q600 310 530 280 Q410 220 300 320Z",a:8,b:7,op:"+"},
+ {name:"Rainbow green band",d:"M282 330 Q400 245 535 285 Q610 310 665 415 L630 450 Q570 350 520 340 Q410 300 295 390Z",a:12,b:12,op:"+"},
+ {name:"Rainbow blue band",d:"M285 400 Q400 315 520 350 Q585 370 630 450 L600 480 Q550 410 505 405 Q400 370 295 460Z",a:20,b:10,op:"+"},
+ {name:"Unicorn tail",d:"M350 490 Q295 470 292 555 Q285 655 340 720 L410 805 Q330 850 295 770 Q250 690 270 560 Q285 470 350 490Z",a:9,b:6,op:"+"},
+ {name:"Mane upper",d:"M755 120 Q850 65 970 115 Q1060 155 1115 205 Q1185 270 1230 210 Q1240 320 1130 335 Q1035 340 970 265 Q900 205 820 250 Q755 275 730 220Z",a:20,b:7,op:"+"},
+ {name:"Mane middle",d:"M700 255 Q790 180 885 225 Q945 260 980 340 Q910 385 835 350 Q780 330 710 410 Q650 380 655 325Z",a:14,b:13,op:"+"},
+ {name:"Mane lower",d:"M680 355 Q745 315 805 365 Q860 405 910 360 Q940 430 870 475 Q795 515 720 465 Q650 435 680 355Z",a:15,b:6,op:"+"},
+ {name:"Unicorn horn",d:"M1075 15 Q1140 0 1230 10 L1170 175 Q1125 145 1075 15Z",a:18,b:12,op:"+"},
+ {name:"Unicorn head",d:"M985 165 Q1030 105 1090 120 Q1170 140 1185 230 Q1205 320 1140 390 Q1080 445 1000 385 Q950 330 965 245Z",a:20,b:13,op:"+"},
+ {name:"Unicorn body",d:"M530 500 Q620 445 740 490 Q830 515 915 550 Q990 575 1040 640 Q1000 720 905 745 Q770 765 650 710 Q540 665 505 585Z",a:12,b:18,op:"+"},
+ {name:"Front left leg",d:"M635 660 Q700 670 750 660 L735 870 Q730 920 675 915 L645 890Z",a:9,b:9,op:"+"},
+ {name:"Front right leg",d:"M815 685 Q875 690 925 670 L900 900 Q890 945 835 925 L805 900Z",a:11,b:10,op:"+"},
+ {name:"Back leg",d:"M470 690 Q525 665 585 690 L560 900 Q550 945 490 925 L465 890Z",a:15,b:12,op:"+"},
+ {name:"Castle",d:"M1180 320 L1260 320 L1260 405 L1355 405 L1355 320 L1435 320 L1435 620 L1180 620Z",a:20,b:7,op:"+"},
+ {name:"Flower left",d:"M1120 700 Q1155 665 1190 700 Q1220 665 1255 700 Q1290 740 1250 780 Q1210 815 1170 790 Q1115 770 1120 700Z",a:15,b:12,op:"+"},
+ {name:"Flower right",d:"M1320 700 Q1355 665 1390 700 Q1420 665 1460 700 Q1490 740 1450 780 Q1410 815 1370 790 Q1315 770 1320 700Z",a:14,b:10,op:"+"}
 ];
 const scenes=[
- {name:"Rainbow Valley",img:"assets/scene-rainbow.png"},
- {name:"Castle Cloud Kingdom",img:"assets/scene-castle.png"}
+ {name:"Rainbow Valley",src:"assets/rainbow-valley.png"},
+ {name:"Castle Garden",src:"assets/castle-garden.png"}
 ];
+let sceneIndex=0,selected=-1,segments=[],completed=0;
 const $=id=>document.getElementById(id);
-let scene=0,round=0,done=false,mode="add",questions=[];
-function makeQuestions(){
- const targets=[12,15,18,21,24,27,30,33];
- questions=targets.map((answer,i)=>{
-  let a,b,op;
-  if(i%2===0){a=Math.min(answer-1,Math.max(1,Math.floor(answer*.55)));b=answer-a;op="+"}
-  else {a=answer+Math.min(5,answer-1);b=a-answer;op="−"}
-  return {a,b,op,answer};
+function answerOf(s){return s.op==="+"?s.a+s.b:s.a-s.b}
+function buildKey(){
+ $("key").innerHTML="";
+ palette.forEach(c=>{
+  const b=document.createElement("button");b.className="keybtn";b.type="button";
+  b.innerHTML=`<span class="chip" style="background:${c.hex}"></span><span>${c.n} = ${c.name}</span>`;
+  b.dataset.answer=c.n;b.addEventListener("click",()=>chooseColour(c.n));$("key").append(b);
  });
 }
-function drawKey(){
- $("key").innerHTML="";
- key.forEach(k=>{let d=document.createElement("div");d.className="keyitem";d.innerHTML=`<span class="swatch" style="background:${k.hex}"></span><span>${k.n} = ${k.name}</span>`;$("key").append(d)});
+function loadScene(){
+ selected=-1;completed=0;
+ $("baseImage").src=scenes[sceneIndex].src;
+ $("sceneName").textContent=`Scene ${sceneIndex+1} · ${scenes[sceneIndex].name}`;
+ $("sceneCount").textContent=`Scene ${sceneIndex+1} of ${scenes.length}`;
+ const svg=$("overlay");svg.innerHTML="";
+ segments=segmentDefs.map((s,i)=>({...s,answer:answerOf(s),colour:null,el:null}));
+ segments.forEach((s,i)=>{
+  const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+  p.setAttribute("d",s.d);p.setAttribute("class","region");p.setAttribute("tabindex","0");
+  p.setAttribute("aria-label",s.name);p.addEventListener("click",()=>selectSegment(i));
+  p.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSegment(i)}});
+  svg.append(p);s.el=p;
+ });
+ updateProgress();$("nextScene").disabled=true;
+ $("sum").textContent="Choose a section";$("instruction").textContent="1. Select a section in the picture.";
+ $("feedback").textContent="Tap a section. It will be outlined in yellow, then solve its sum and choose the matching colour.";
 }
-function show(){
- if(scene>=scenes.length){$("question").textContent="You did it!";$("answers").innerHTML="";$("feedback").textContent="Amazing work! You've completed all the magical scenes."; $("next").disabled=true;return}
- const q=questions[round];done=false;
- $("sceneImage").src=scenes[scene].img;$("sceneName").textContent=`Scene ${scene+1} · ${scenes[scene].name}`;
- $("sceneProgress").textContent=`${round} of ${questions.length} sums solved`;
- $("progress").style.width=(round/questions.length*100)+"%";
- $("question").textContent=`${q.a} ${q.op} ${q.b} = ?`;
- $("answers").innerHTML="";
- let opts=new Set([q.answer]);while(opts.size<4){opts.add([12,15,18,21,24,27,30,33][Math.floor(Math.random()*8)])}
- [...opts].sort(()=>Math.random()-.5).forEach(n=>{let b=document.createElement("button");b.className="answer";b.textContent=n;b.onclick=()=>check(n);$("answers").append(b)});
- $("feedback").textContent="Choose the answer to reveal its colour.";
- $("resultSwatch").style.background="#fff";$("resultName").textContent="—";$("next").disabled=true;
+function selectSegment(i){
+ if(segments[i].colour)return;
+ selected=i;
+ segments.forEach((s,j)=>s.el.classList.toggle("selected",j===i));
+ const s=segments[i];
+ $("instruction").textContent=`Selected: ${s.name}. Work out the sum, then choose its answer in the colour key.`;
+ $("sum").textContent=`${s.a} ${s.op} ${s.b} = ?`;
+ $("feedback").textContent="The yellow dashed outline shows the section you selected.";
 }
-function check(n){
- if(done)return;const q=questions[round];
- if(n!==q.answer){$("feedback").textContent="Not quite — try again! 💜";return}
- done=true;const c=key.find(x=>x.n===q.answer);
- $("feedback").textContent=`Correct! ${q.answer} is ${c.name}. That's your colour! ✨`;
- $("resultSwatch").style.background=c.hex;$("resultName").textContent=c.name;
- $("answers").querySelectorAll("button").forEach(b=>{b.disabled=true;if(Number(b.textContent)===q.answer)b.style.background=c.hex});
- $("next").disabled=false;
+function chooseColour(n){
+ if(selected<0){$("feedback").textContent="First click a section in the picture.";return}
+ const s=segments[selected];
+ if(n!==s.answer){$("feedback").textContent=`Not quite. ${s.a} ${s.op} ${s.b} is ${s.answer}. Try the ${s.answer} colour.`;return}
+ const c=palette.find(x=>x.n===n);
+ s.colour=c.hex;s.el.style.fill=c.hex;s.el.classList.remove("selected");s.el.classList.add("coloured");
+ s.el.style.fillOpacity=".78";s.el.style.stroke="#ffffff";s.el.style.strokeOpacity=".98";
+ $("feedback").textContent=`Correct! ${n} is ${c.name}. ${s.name} is now coloured ${c.name}.`;
+ $("instruction").textContent="Great! Click another uncoloured section.";
+ $("sum").textContent=`${s.a} ${s.op} ${s.b} = ${s.answer} ✓`;
+ selected=-1;completed++;updateProgress();
+ if(completed===segments.length){$("feedback").textContent="🎉 Wonderful! Every section is coloured. Your next scene is ready!";$("nextScene").disabled=sceneIndex>=scenes.length-1?true:false;}
 }
-$("next").onclick=()=>{
- if(!done)return;round++;
- if(round>=questions.length){scene++;round=0;if(scene>=scenes.length){show();return}makeQuestions();drawKey();$("feedback").textContent="Scene complete! A new magical picture is ready."; }
- show();
-};
-$("restart").onclick=()=>{scene=0;round=0;makeQuestions();drawKey();show()};
-makeQuestions();drawKey();show();
+function updateProgress(){
+ $("progressLabel").textContent=`${completed} of ${segments.length} sections coloured`;
+ $("barFill").style.width=(completed/segments.length*100)+"%";
+}
+$("nextScene").onclick=()=>{if(completed!==segments.length||sceneIndex>=scenes.length-1)return;sceneIndex++;loadScene()};
+$("clear").onclick=()=>loadScene();
+$("restart").onclick=()=>{sceneIndex=0;loadScene()};
+buildKey();loadScene();
 </script></body></html>
