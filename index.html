@@ -1,147 +1,50 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ella's Unicorn Game</title>
-<style>
-:root{--ink:#39234f;--purple:#7544a6;--pink:#f3a4d0}
-*{box-sizing:border-box}body{margin:0;background:#f1e6fb;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
-header{text-align:center;padding:10px}h1{margin:0;color:#7544a6;font-size:clamp(1.8rem,4vw,2.6rem)}
-main{max-width:1280px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:12px}
-.panel{background:#fff;border:2px solid #e0cbed;border-radius:18px;padding:12px}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.group{border:2px solid #eadcf3;border-radius:13px;padding:7px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}.group b{font-size:.9rem;margin:0 4px}
-button{font:inherit;font-weight:800;color:var(--ink);background:white;border:2px solid #d8c3e8;border-radius:10px;padding:8px 11px;cursor:pointer}
-button.active{background:#7b4bac;color:#fff;border-color:#7b4bac}button:disabled{opacity:.45;cursor:default}
-#art{width:100%;display:block;border:2px solid #d6b9e8;border-radius:14px;background:#c8f1ff}
-#art .region{fill:#fff;stroke:#392c47;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;cursor:pointer}
-#art .region:hover{stroke:#f2b900;stroke-width:7}
-#art .region.selected{stroke:#f2b900;stroke-width:9;stroke-dasharray:12 8;fill:#fff7d4}
-#art .region.done{cursor:default}
-#finishedBanner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#ffffffaa;z-index:5}
-#finishedBanner.show{display:flex}
-#finishedBanner .message{background:#7544a6;color:white;border:5px solid white;border-radius:24px;padding:22px 30px;text-align:center;font-size:clamp(1.8rem,5vw,3.2rem);font-weight:1000;box-shadow:0 8px 24px #39234f55;transform:rotate(-3deg)}
-#finishedBanner .message small{display:block;font-size:.48em;margin-top:8px}
-#art .decor{stroke:#392c47;stroke-width:4;stroke-linejoin:round}
-#art text.sum{font-size:19px;font-weight:900;text-anchor:middle;fill:#392c47;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
-#key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.keybtn{display:flex;align-items:center;gap:7px;text-align:left;padding:7px;min-width:0}
-.swatch{width:25px;height:25px;border:2px solid #554064;border-radius:7px;flex:none}
-#selected{background:#f5edfc;border-radius:11px;padding:9px;margin:10px 0;font-weight:800;min-height:42px}
-#sum{background:#fff0f8;border:2px solid #edc5df;border-radius:12px;text-align:center;font-size:1.6rem;font-weight:900;padding:11px}
-#message{background:#f5effb;border-radius:11px;padding:10px;min-height:48px;margin-top:8px;font-weight:700}
-#progress{font-weight:900;margin-top:9px}.sceneBtns{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px}
-.sceneBtns button{font-size:.9rem}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ella's Unicorn Game</title><style>
+:root{--ink:#39264f;--purple:#7545a2}*{box-sizing:border-box}body{margin:0;background:#f3e9fb;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+header{text-align:center;padding:10px}h1{margin:0;color:#7545a2;font-size:clamp(1.8rem,4vw,2.6rem)}
+main{max-width:1280px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.75fr);gap:12px}.panel{background:#fff;border:2px solid #e2d2ed;border-radius:18px;padding:12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.group{border:2px solid #eadcf3;border-radius:12px;padding:6px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}.group b{font-size:.9rem;margin:0 4px}
+button{font:inherit;font-weight:800;color:var(--ink);background:white;border:2px solid #d9c4e8;border-radius:10px;padding:8px 10px;cursor:pointer}button.active{background:#7545a2;color:#fff;border-color:#7545a2}button:disabled{opacity:.5;cursor:default}
+#sceneTitle{font-weight:900;margin:4px 0 8px}#art{display:block;width:100%;height:auto;border:2px solid #d8bce9;border-radius:13px;background:#c9efff}
+.region{fill:#fff;stroke:#493752;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;cursor:pointer}.region:hover{stroke:#efbd1a;stroke-width:6}.region.selected{fill:#fff8dc;stroke:#efb900;stroke-width:8;stroke-dasharray:10 7}.region.done{cursor:default}
+.sum{font-size:18px;font-weight:900;text-anchor:middle;fill:#39264f;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#progress{font-weight:900;margin-top:8px}#key{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.keybtn{display:flex;align-items:center;gap:7px;text-align:left}.swatch{width:25px;height:25px;border:2px solid #584465;border-radius:7px;flex:none}
+#selected,#message{background:#f6effc;border-radius:11px;padding:10px;margin-top:9px;min-height:44px;font-weight:800}#sum{background:#fff0f8;border:2px solid #edc7df;border-radius:12px;text-align:center;font-size:1.55rem;font-weight:1000;padding:11px;margin-top:9px}
+#finished{display:none;position:fixed;inset:0;background:#3b275988;z-index:20;align-items:center;justify-content:center;padding:20px}#finished.show{display:flex}#finished .card{background:#fff;border:6px solid #f3b3d7;border-radius:26px;padding:30px;text-align:center;box-shadow:0 15px 45px #24133466;max-width:520px}#finished h2{font-size:clamp(2.5rem,8vw,4rem);margin:0;color:#7545a2}#finished p{font-size:1.3rem;font-weight:800}
+.sceneButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px}.sceneButtons button{font-size:.9rem}
 @media(max-width:850px){main{grid-template-columns:1fr}}
-</style></head><body>
-<header><h1>🦄 Ella's Unicorn Game ✨</h1></header>
-<main>
+</style></head><body><header><h1>🦄 Ella's Unicorn Game ✨</h1></header><main>
 <section class="panel">
- <div class="controls">
-  <div class="group"><b>Maths</b><button id="add" class="active">＋ Addition</button><button id="sub">− Subtraction</button></div>
-  <div class="group"><b>Numbers</b><button class="range active" data-n="5">Up to 5</button><button class="range" data-n="10">Up to 10</button><button class="range" data-n="15">Up to 15</button><button class="range" data-n="20">Up to 20</button></div>
- </div>
- <div style="position:relative">
-  <svg id="art" viewBox="0 0 900 610" role="img" aria-label="Interactive unicorn colouring scene"></svg>
-  <div id="finishedBanner"><div class="message">🎉 FINISHED! 🎉<small>Well done! You coloured every section!</small></div></div>
- </div>
- <div id="progress">0 of 16 sections coloured</div>
- <div class="sceneBtns" id="sceneBtns"></div>
-</section>
-<aside class="panel">
- <h2 style="margin:0 0 8px">🎨 Colour key</h2>
- <div id="key"></div>
- <div id="selected">Click a white section in the picture.</div>
- <div id="sum">—</div>
- <div id="message">Solve the sum, then click the matching answer in the colour key. You can change sections at any time.</div>
- <button id="reset" style="width:100%;margin-top:9px">Start this picture again</button>
-</aside>
-</main>
+<div class="controls"><div class="group"><b>Maths</b><button id="add" class="active">＋ Addition</button><button id="sub">− Subtraction</button></div>
+<div class="group"><b>Numbers</b><button class="range active" data-n="5">Up to 5</button><button class="range" data-n="10">Up to 10</button><button class="range" data-n="15">Up to 15</button><button class="range" data-n="20">Up to 20</button></div></div>
+<div id="sceneTitle">Scene 1 · Unicorn Meadow</div><svg id="art" viewBox="0 0 960 640" role="img" aria-label="Interactive unicorn colouring picture"></svg>
+<div id="progress">0 of 16 sections coloured</div><div class="sceneButtons" id="sceneButtons"></div>
+</section><aside class="panel"><h2 style="margin:0 0 8px">🎨 Colour key</h2><div id="key"></div>
+<div id="selected">Click a white section in the picture.</div><div id="sum">—</div><div id="message">Solve the sum, then click the matching colour. You can change sections whenever you like.</div>
+<button id="reset" style="width:100%;margin-top:9px">Start this picture again</button></aside></main>
+<div id="finished"><div class="card"><h2>🎉 FINISHED! 🎉</h2><p>Well done! You coloured every section!</p><button id="finishNext" class="active">Next scene</button> <button id="finishClose">Keep looking</button></div></div>
 <script>
-const colors=[
- {name:"Pink",hex:"#f5a5d2"},{name:"Purple",hex:"#b991e6"},{name:"Blue",hex:"#80c8f2"},
- {name:"Yellow",hex:"#ffe16b"},{name:"Green",hex:"#a6df75"},{name:"Orange",hex:"#f6ae55"},
- {name:"Light blue",hex:"#a9e4f5"},{name:"Lilac",hex:"#d9b9ed"}
-];
-const sceneNames=["Unicorn Meadow","Castle Background","Rainbow & Clouds","River & Trees"];
-let scene=0,range=5,op="add",selected=-1,parts=[],keyVals=[];
-const $=id=>document.getElementById(id);
-const ns="http://www.w3.org/2000/svg";
-const backgrounds=[
-`<rect width="900" height="610" fill="#a9e8ff"/><circle cx="770" cy="85" r="42" fill="#ffe98b" class="decor"/><path d="M0 390 Q160 300 310 390 T620 385 T900 370 L900 610H0Z" fill="#a9df75" class="decor"/><path d="M0 470 Q180 405 330 470 T650 450 T900 460" fill="none" stroke="#72bd60" stroke-width="8"/>`,
-`<rect width="900" height="610" fill="#a9e8ff"/><path d="M0 400 Q180 340 350 400 T700 390 T900 400 L900 610H0Z" fill="#a9df75" class="decor"/><g class="decor" fill="#d7b5ef"><path d="M650 385V205H820V385Z"/><path d="M630 210L735 110L840 210Z" fill="#f49bcf"/><path d="M675 205V145H715V205Z"/><path d="M760 205V145H800V205Z"/></g><g fill="#fff" class="decor"><rect x="700" y="260" width="28" height="45"/><rect x="760" y="260" width="28" height="45"/></g>`,
-`<rect width="900" height="610" fill="#a9e8ff"/><path d="M35 345 Q200 80 390 345" fill="none" stroke="#f3a0ca" stroke-width="28"/><path d="M65 345 Q205 125 360 345" fill="none" stroke="#ffe16b" stroke-width="25"/><path d="M95 345 Q210 165 330 345" fill="none" stroke="#a6df75" stroke-width="23"/><path d="M0 445 Q180 390 350 450 T700 440 T900 450 L900 610H0Z" fill="#a9df75" class="decor"/><g fill="white" class="decor"><path d="M570 95q15-40 55-20q30-40 60 0q45-10 45 30q0 30-45 30H600q-40 0-30-40Z"/><path d="M60 105q15-40 55-20q30-40 60 0q45-10 45 30q0 30-45 30H90q-40 0-30-40Z"/></g>`,
-`<rect width="900" height="610" fill="#b6eaff"/><path d="M0 360 Q160 290 300 365 T600 350 T900 360 L900 610H0Z" fill="#a6df75" class="decor"/><path d="M0 470 Q170 390 330 465 T650 450 T900 470" fill="none" stroke="#4ab9e9" stroke-width="70"/><path d="M0 470 Q170 390 330 465 T650 450 T900 470" fill="none" stroke="#8be0ff" stroke-width="5"/><g class="decor" fill="#65ad54"><path d="M55 355V140q-40-50 0-85q65-25 85 40q25 60-25 85v175Z"/><path d="M770 360V155q-35-50 0-90q65-25 85 40q25 60-25 85v170Z"/></g>`
-];
-// All colourable areas are closed SVG paths. Their outline is the exact hit target and highlight.
-const shapeDefs=[
-["Body","M280 300 Q335 245 430 265 Q520 275 580 330 Q620 370 590 425 Q540 475 440 450 Q330 440 275 380 Q250 340 280 300Z",340,355],
-["Neck","M510 270 Q555 210 600 185 Q645 180 675 220 L650 340 Q620 375 575 360 Q535 335 510 270Z",590,285],
-["Head","M610 185 Q645 120 710 135 Q770 145 790 210 Q805 270 760 305 Q700 335 650 290 Q610 250 610 185Z",705,220],
-["Horn","M700 145 L730 55 Q745 40 755 58 L735 165Z",735,105],
-["Mane top","M600 190 Q555 145 600 115 Q625 85 665 125 Q710 90 755 130 Q800 165 780 205 Q745 220 715 190 Q670 220 640 205Z",680,155],
-["Mane side","M620 210 Q590 190 565 220 Q535 260 570 285 Q610 305 650 265 Q675 245 690 220 Q655 205 620 210Z",610,250],
-["Mane lower","M610 285 Q650 300 675 270 Q700 250 730 275 Q740 315 700 340 Q650 365 610 335Z",660,320],
-["Tail upper","M285 305 Q230 265 200 300 Q165 340 200 380 Q235 420 285 385 Q305 360 285 340 Q260 360 245 340 Q230 320 255 315Z",230,350],
-["Tail lower","M270 375 Q230 405 210 445 Q190 480 225 495 Q270 510 295 455 Q310 420 285 390Z",250,450],
-["Front leg 1","M480 410 Q520 420 545 405 L535 555 Q520 580 485 560Z",510,500],
-["Front leg 2","M545 405 Q580 415 605 395 L600 550 Q585 580 550 560Z",575,500],
-["Back leg 1","M315 405 Q350 420 375 405 L365 550 Q350 575 320 555Z",340,500],
-["Back leg 2","M365 405 Q405 420 430 405 L420 550 Q405 575 370 555Z",395,500],
-["Cloud","M95 195 Q105 155 145 165 Q170 125 205 160 Q250 145 260 190 Q265 225 225 230 H130 Q90 230 95 195Z",175,195],
-["Flower","M760 430 Q775 395 800 420 Q825 395 845 425 Q870 450 845 475 Q820 495 795 475 Q760 470 760 430Z",810,450],
-["Hill patch","M35 520 Q130 470 225 520 L225 600H35Z",125,555]
-];
-function addSvg(tag,attrs,parent=$("art")){let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.append(e);return e}
-function setKey(){
- let max=op==="add"?range*2:range;
- keyVals=Array.from({length:8},(_,i)=>op==="add"?Math.max(2,Math.round(2+i*(max-2)/7)):Math.round(i*max/7));
- keyVals=[...new Set(keyVals)];
- $("key").innerHTML="";
- keyVals.forEach((n,i)=>{let b=document.createElement("button");b.className="keybtn";b.innerHTML=`<span class="swatch" style="background:${colors[i].hex}"></span><b>${n} = ${colors[i].name}</b>`;b.onclick=()=>colourSelected(n,i);$("key").append(b)});
+const sceneNames=["Unicorn Meadow", "Castle Kingdom", "Rainbow & Clouds", "River & Trees"];
+const bgs=["<rect width=\"960\" height=\"640\" fill=\"#c9efff\"/>\n<circle cx=\"830\" cy=\"92\" r=\"42\" fill=\"#ffe58a\" stroke=\"#4b3658\" stroke-width=\"4\"/>\n<path d=\"M0 410 Q170 330 340 405 T690 395 T960 390 L960 640H0Z\" fill=\"#a9dc78\" stroke=\"#4b3658\" stroke-width=\"4\"/>\n<path d=\"M0 500 Q190 430 370 495 T700 480 T960 490\" fill=\"none\" stroke=\"#77bd61\" stroke-width=\"8\"/>\n<path d=\"M70 300 Q235 40 430 300\" fill=\"none\" stroke=\"#f4a2cb\" stroke-width=\"24\"/><path d=\"M92 300 Q240 75 410 300\" fill=\"none\" stroke=\"#ffe16b\" stroke-width=\"22\"/><path d=\"M115 300 Q245 110 390 300\" fill=\"none\" stroke=\"#a8d977\" stroke-width=\"20\"/>\n<g fill=\"#fff\" stroke=\"#4b3658\" stroke-width=\"4\"><path d=\"M55 130q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H92q-48 0-37-49Z\"/><path d=\"M700 175q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H737q-48 0-37-49Z\"/></g>", "<rect width=\"960\" height=\"640\" fill=\"#c9efff\"/>\n<path d=\"M0 425 Q160 360 330 420 T680 410 T960 415 L960 640H0Z\" fill=\"#a9dc78\" stroke=\"#4b3658\" stroke-width=\"4\"/>\n<g stroke=\"#4b3658\" stroke-width=\"5\" stroke-linejoin=\"round\"><path d=\"M690 400V225H900V400Z\" fill=\"#d7b8ef\"/><path d=\"M665 230L795 105L925 230Z\" fill=\"#f5a4ce\"/><path d=\"M715 225V145H755V225Z\" fill=\"#d7b8ef\"/><path d=\"M835 225V145H875V225Z\" fill=\"#d7b8ef\"/><path d=\"M705 285h180v38H705Z\" fill=\"#b98ce0\"/><path d=\"M770 400v-90q25-38 50 0v90Z\" fill=\"#8a5db3\"/></g>\n<g fill=\"#fff\" stroke=\"#4b3658\" stroke-width=\"4\"><path d=\"M50 145q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H87q-48 0-37-49Z\"/><path d=\"M450 115q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H487q-48 0-37-49Z\"/></g>", "<rect width=\"960\" height=\"640\" fill=\"#bfeaff\"/>\n<path d=\"M40 380 Q230 45 455 380\" fill=\"none\" stroke=\"#f4a2cb\" stroke-width=\"28\"/><path d=\"M70 380 Q235 95 425 380\" fill=\"none\" stroke=\"#ffe16b\" stroke-width=\"25\"/><path d=\"M100 380 Q240 145 395 380\" fill=\"none\" stroke=\"#a8d977\" stroke-width=\"22\"/><path d=\"M130 380 Q245 195 365 380\" fill=\"none\" stroke=\"#86c9f2\" stroke-width=\"20\"/>\n<path d=\"M0 420 Q160 360 330 420 T650 405 T960 420 L960 640H0Z\" fill=\"#a9dc78\" stroke=\"#4b3658\" stroke-width=\"4\"/>\n<g fill=\"#fff\" stroke=\"#4b3658\" stroke-width=\"4\"><path d=\"M45 125q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H82q-48 0-37-49Z\"/><path d=\"M680 120q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H717q-48 0-37-49Z\"/><path d=\"M760 340q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H797q-48 0-37-49Z\"/></g>", "<rect width=\"960\" height=\"640\" fill=\"#c9efff\"/>\n<path d=\"M0 400 Q180 335 360 410 T700 400 T960 405 L960 640H0Z\" fill=\"#a9dc78\" stroke=\"#4b3658\" stroke-width=\"4\"/>\n<path d=\"M0 470 Q180 405 350 470 T690 465 T960 470\" fill=\"none\" stroke=\"#62c4ef\" stroke-width=\"74\"/><path d=\"M0 470 Q180 405 350 470 T690 465 T960 470\" fill=\"none\" stroke=\"#b9efff\" stroke-width=\"5\"/>\n<g stroke=\"#4b3658\" stroke-width=\"5\" stroke-linejoin=\"round\"><path d=\"M85 405V170h44v235Z\" fill=\"#b98258\"/><path d=\"M25 190q-15-90 75-105q75-85 130 5q80 5 55 100q-20 80-120 55q-95 30-140-55Z\" fill=\"#9dd47b\"/><path d=\"M815 405V155h48v250Z\" fill=\"#b98258\"/><path d=\"M750 180q-10-95 85-110q75-80 125 5q65 5 50 95q-20 80-115 60q-100 30-145-50Z\" fill=\"#9dd47b\"/></g>\n<g fill=\"#fff\" stroke=\"#4b3658\" stroke-width=\"4\"><path d=\"M390 115q18-48 65-24q35-48 72-3q49-13 52 36q0 40-49 40H427q-48 0-37-49Z\"/></g>"];
+const paths=[["Cloud", "M55 132 Q65 85 110 105 Q145 60 180 105 Q230 90 235 137 Q235 178 190 178 H95 Q50 178 55 132Z", 140, 145], ["Horn", "M610 145 L653 48 Q665 28 680 48 L657 164Z", 650, 105], ["Ear", "M590 178 Q600 115 640 125 Q654 145 637 203Z", 615, 160], ["Mane top", "M565 205 Q520 160 560 125 Q590 100 625 135 Q675 90 720 135 Q760 170 735 210 Q700 235 665 205 Q625 238 590 220Z", 645, 175], ["Mane back", "M555 210 Q510 190 485 230 Q460 275 505 305 Q550 330 595 285 Q620 260 640 220 Q600 205 555 210Z", 540, 265], ["Mane front", "M680 200 Q710 165 755 195 Q795 225 775 265 Q750 295 710 270 Q685 250 660 235Z", 725, 240], ["Face", "M620 195 Q650 165 690 190 Q730 210 745 260 Q760 310 720 345 Q675 370 635 340 Q600 310 600 255 Q600 220 620 195Z", 680, 300], ["Neck", "M600 330 Q650 350 700 330 Q720 375 745 410 Q720 465 660 470 Q605 450 575 405Z", 660, 410], ["Body", "M330 340 Q375 290 455 300 Q525 295 590 335 Q630 370 610 430 Q590 485 515 490 Q425 500 355 465 Q300 425 330 340Z", 460, 395], ["Tail", "M340 350 Q295 310 260 340 Q220 375 250 425 Q280 470 335 440 Q360 415 330 390 Q300 410 285 385 Q275 365 300 360Z", 285, 400], ["Front leg A", "M500 455 Q535 465 560 445 L550 565 Q535 590 505 570Z", 530, 530], ["Front leg B", "M555 450 Q590 460 615 440 L610 565 Q595 590 565 570Z", 585, 530], ["Back leg A", "M350 445 Q380 460 405 445 L395 565 Q380 590 355 570Z", 375, 530], ["Back leg B", "M405 455 Q440 465 465 450 L455 565 Q440 590 415 570Z", 435, 530], ["Flower", "M790 435 Q800 400 830 420 Q855 395 875 425 Q900 450 875 475 Q850 495 825 475 Q790 470 790 435Z", 845, 450], ["Hill patch", "M20 530 Q105 485 195 530 L195 620 H20Z", 105, 575]];
+const colors=[{name:"Pink",hex:"#f5a5d2"},{name:"Purple",hex:"#b991e6"},{name:"Blue",hex:"#80c8f2"},{name:"Yellow",hex:"#ffe16b"},{name:"Green",hex:"#a6df75"},{name:"Orange",hex:"#f6ae55"},{name:"Light blue",hex:"#a9e4f5"},{name:"Lilac",hex:"#d9b9ed"}];
+let scene=0,range=5,op="add",selected=-1,parts=[],keyVals=[];const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent=$("art")){let n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);parent.append(n);return n}
+function makeKeyValues(){
+ const min=op==="add"?2:0, max=op==="add"?range*2:range;
+ const count=Math.min(8,max-min+1);
+ return Array.from({length:count},(_,i)=>Math.round(min+i*(max-min)/(count-1||1)));
 }
-function newSum(answer){
- if(op==="add"){let poss=[];for(let a=1;a<=range;a++){let b=answer-a;if(b>=1&&b<=range)poss.push([a,b])}let [a,b]=poss[Math.floor(Math.random()*poss.length)];return {a,b,answer}}
- let b=Math.floor(Math.random()*(range-answer+1)),a=b+answer;return {a,b,answer}
-}
-function drawScene(){
- $("art").innerHTML="";
- addSvg("rect",{x:0,y:0,width:900,height:610,fill:"#fff"});
- $("art").insertAdjacentHTML("beforeend",backgrounds[scene]);
- // Colourable unicorn is composed of joined closed panels; all start white.
- parts=shapeDefs.map((s,i)=>({name:s[0],d:s[1],x:s[2],y:s[3],answer:null,colour:null}));
- // Pick answers from the current key, and make sums exactly match them.
- parts.forEach(p=>{let n=keyVals[Math.floor(Math.random()*keyVals.length)];Object.assign(p,newSum(n))});
- parts.forEach((p,i)=>{
-  let path=addSvg("path",{d:p.d,class:"region",tabindex:0,"aria-label":p.name});
-  p.el=path;path.addEventListener("click",()=>select(i));
-  path.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(i)}});
-  let label=addSvg("text",{x:p.x,y:p.y,class:"sum"});label.textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b}`;
-  p.label=label;
- });
- selected=-1;updateProgress();$("finishedBanner").classList.remove("show");$("sum").textContent="—";$("selected").textContent="Click a white section in the picture.";
- $("message").textContent="Click a section, solve its sum, then click the matching colour.";
-}
-function select(i){
- if(parts[i].colour)return;
- selected=i;parts.forEach((p,j)=>p.el.classList.toggle("selected",j===i));
- let p=parts[i];$("selected").textContent="Selected: "+p.name;
- $("sum").textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ?`;
- $("message").textContent="The dashed outline follows the exact shape you selected. Choose the answer in the colour key.";
-}
-function colourSelected(n,i){
- if(selected<0){$("message").textContent="Choose a section in the picture first.";return}
- let p=parts[selected];if(n!==p.answer){$("message").textContent="Not quite — try again. Your selected section stays highlighted.";return}
- p.colour=colors[i].hex;p.el.classList.remove("selected");p.el.classList.add("done");p.el.style.fill=p.colour;
- p.label.textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ${p.answer}`;
- $("selected").textContent=p.name+" coloured "+colors[i].name;
- $("sum").textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ${p.answer} ✓`;
- $("message").textContent="Correct! You can click any other white section now.";
- selected=-1;updateProgress();
- if(parts.every(part=>part.colour)){ $("finishedBanner").classList.add("show"); $("message").textContent="🎉 Finished! Brilliant colouring — you completed the whole picture!"; }
-}
-function updateProgress(){let n=parts.filter(p=>p.colour).length;$("progress").textContent=`${n} of ${parts.length} sections coloured`;}
-function start(){setKey();drawScene();$("sceneBtns").innerHTML="";sceneNames.forEach((n,i)=>{let b=document.createElement("button");b.textContent=n;b.classList.toggle("active",i===scene);b.onclick=()=>{scene=i;start()};$("sceneBtns").append(b)})}
+function drawKey(){keyVals=makeKeyValues();$("key").innerHTML="";keyVals.forEach((v,i)=>{let b=document.createElement("button");b.className="keybtn";b.innerHTML=`<span class="swatch" style="background:${colors[i].hex}"></span><b>${v} = ${colors[i].name}</b>`;b.onclick=()=>paint(v,i);$("key").append(b)})}
+function sumFor(answer){if(op==="add"){let pairs=[];for(let a=1;a<=range;a++){let b=answer-a;if(b>=1&&b<=range)pairs.push([a,b])}let [a,b]=pairs[Math.floor(Math.random()*pairs.length)];return {a,b,answer}}let b=Math.floor(Math.random()*(range-answer+1)),a=b+answer;return {a,b,answer}}
+function build(){selected=-1;parts=[];$("art").innerHTML="";$("art").insertAdjacentHTML("beforeend",bgs[scene]);paths.forEach((p,i)=>{let ans=keyVals[Math.floor(Math.random()*keyVals.length)],s={name:p[0],d:p[1],x:p[2],y:p[3],...sumFor(ans),colour:null};s.path=el("path",{d:s.d,class:"region",tabindex:0,"aria-label":s.name});s.path.addEventListener("click",()=>select(i));s.path.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(i)}});s.text=el("text",{x:s.x,y:s.y,class:"sum"});s.text.textContent=`${s.a} ${op==="add"?"+":"−"} ${s.b}`;parts.push(s)});$("sceneTitle").textContent=`Scene ${scene+1} · ${sceneNames[scene]}`;$("finished").classList.remove("show");$("sum").textContent="—";$("selected").textContent="Click a white section in the picture.";$("message").textContent="Solve the sum, then click the matching colour. You can change sections whenever you like.";progress();drawSceneButtons()}
+function select(i){if(parts[i].colour)return;selected=i;parts.forEach((p,j)=>p.path.classList.toggle("selected",j===i));let p=parts[i];$("selected").textContent="Selected: "+p.name;$("sum").textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ?`;$("message").textContent="The dashed outline follows the selected shape. Choose its answer in the colour key."}
+function paint(v,i){if(selected<0){$("message").textContent="Click a white section first.";return}let p=parts[selected];if(v!==p.answer){$("message").textContent="Not quite — try again. The section stays selected.";return}p.colour=colors[i].hex;p.path.classList.remove("selected");p.path.classList.add("done");p.path.style.fill=p.colour;p.text.textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ${p.answer}`;$("selected").textContent=p.name+" coloured "+colors[i].name;$("sum").textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ${p.answer} ✓`;$("message").textContent="Correct! Choose another white section.";selected=-1;progress();if(parts.every(x=>x.colour)){$("finished").classList.add("show");$("message").textContent="Finished! Brilliant work!"}}
+function progress(){let n=parts.filter(x=>x.colour).length;$("progress").textContent=`${n} of ${parts.length} sections coloured`}
+function drawSceneButtons(){$("sceneButtons").innerHTML="";sceneNames.forEach((n,i)=>{let b=document.createElement("button");b.textContent=n;b.classList.toggle("active",i===scene);b.onclick=()=>{scene=i;drawKey();build()};$("sceneButtons").append(b)})}
+function start(){drawKey();build()}
 $("add").onclick=()=>{op="add";$("add").classList.add("active");$("sub").classList.remove("active");start()};
 $("sub").onclick=()=>{op="sub";$("sub").classList.add("active");$("add").classList.remove("active");start()};
 document.querySelectorAll(".range").forEach(b=>b.onclick=()=>{range=Number(b.dataset.n);document.querySelectorAll(".range").forEach(x=>x.classList.toggle("active",x===b));start()});
-$("reset").onclick=start;
-start();
+$("reset").onclick=start;$("finishClose").onclick=()=>$("finished").classList.remove("show");$("finishNext").onclick=()=>{scene=(scene+1)%sceneNames.length;start()};start();
 </script></body></html>

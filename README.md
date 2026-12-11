@@ -1,7 +1,6 @@
-# Ella's Unicorn Game — Version 6
+# Ella's Unicorn Game — artwork rebuild
 
-This is the same playable build as Version 5, with a prominent FINISHED message when every section has been coloured.
+Four scene backdrops: meadow, castle, rainbow/clouds, and river/trees. The unicorn is drawn as a cartoon SVG with 16 white colouring panels. Every interactive panel uses the same closed SVG path for its visible outline, selected dashed outline, and click target. Gameplay includes addition/subtraction, visible number-range buttons, a single colour key, selection switching, and a FINISHED overlay.
 
-Upload `index.html` to the repository root, replacing the previous file. No external assets are needed.
-
-Note: this update adds the completion message only. The illustration redesign is a separate piece of work; the current simplified artwork has not yet been replaced in this package.
+## Publish
+Upload `index.html` to the root of the GitHub Pages repository, replacing the existing file, then commit to `main`.
