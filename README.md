@@ -1,10 +1,11 @@
-# Ella's Unicorn Game
+# Ella's Unicorn Game — Version 7
 
-Four distinct detailed unicorn colouring scenes: rainbow meadow, castle kingdom, enchanted woodland, and river/waterfall.
+Updates:
+- Scene art keeps its original proportions and is capped to the available viewport height so the whole picture is visible.
+- “Up to 5 / 10 / 15 / 20” now limits the answer/result to that maximum. For addition, no sum can exceed the chosen number.
+- Completion is based on the actual number of substantial enclosed white colouring regions detected in the current picture. FINISHED appears only after every detected region has been coloured.
+- Natural landscape areas have gentle realistic sky, grass, river and winter-sky colours; unicorn colouring remains fantastical.
+- Existing selection, colour key, maths modes and four scene navigation are preserved.
 
-The game uses the original line-art image pixels as the colouring map. Clicking an enclosed white area flood-fills that exact connected area; the yellow dashed selection is drawn from the same pixel mask, so it follows the actual artwork boundary rather than an approximate overlay. The image's black outlines are preserved above the colour fill.
-
-Features: addition/subtraction, visible number range buttons (5, 10, 15, 20), one colour key, change selection at any time, progress and FINISHED message.
-
-## Publish on GitHub Pages
-Extract the ZIP. Upload `index.html` and the entire `assets` folder to the repository root, replacing the old files, then commit to `main`.
+## Publish
+Unzip this package. Replace `index.html` and the full `assets` folder in your GitHub Pages repository, then commit the changes to `main`.
