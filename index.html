@@ -15,6 +15,10 @@ button.active{background:#7b4bac;color:#fff;border-color:#7b4bac}button:disabled
 #art .region:hover{stroke:#f2b900;stroke-width:7}
 #art .region.selected{stroke:#f2b900;stroke-width:9;stroke-dasharray:12 8;fill:#fff7d4}
 #art .region.done{cursor:default}
+#finishedBanner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#ffffffaa;z-index:5}
+#finishedBanner.show{display:flex}
+#finishedBanner .message{background:#7544a6;color:white;border:5px solid white;border-radius:24px;padding:22px 30px;text-align:center;font-size:clamp(1.8rem,5vw,3.2rem);font-weight:1000;box-shadow:0 8px 24px #39234f55;transform:rotate(-3deg)}
+#finishedBanner .message small{display:block;font-size:.48em;margin-top:8px}
 #art .decor{stroke:#392c47;stroke-width:4;stroke-linejoin:round}
 #art text.sum{font-size:19px;font-weight:900;text-anchor:middle;fill:#392c47;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
 #key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -34,7 +38,10 @@ button.active{background:#7b4bac;color:#fff;border-color:#7b4bac}button:disabled
   <div class="group"><b>Maths</b><button id="add" class="active">＋ Addition</button><button id="sub">− Subtraction</button></div>
   <div class="group"><b>Numbers</b><button class="range active" data-n="5">Up to 5</button><button class="range" data-n="10">Up to 10</button><button class="range" data-n="15">Up to 15</button><button class="range" data-n="20">Up to 20</button></div>
  </div>
- <svg id="art" viewBox="0 0 900 610" role="img" aria-label="Interactive unicorn colouring scene"></svg>
+ <div style="position:relative">
+  <svg id="art" viewBox="0 0 900 610" role="img" aria-label="Interactive unicorn colouring scene"></svg>
+  <div id="finishedBanner"><div class="message">🎉 FINISHED! 🎉<small>Well done! You coloured every section!</small></div></div>
+ </div>
  <div id="progress">0 of 16 sections coloured</div>
  <div class="sceneBtns" id="sceneBtns"></div>
 </section>
@@ -109,7 +116,7 @@ function drawScene(){
   let label=addSvg("text",{x:p.x,y:p.y,class:"sum"});label.textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b}`;
   p.label=label;
  });
- selected=-1;updateProgress();$("sum").textContent="—";$("selected").textContent="Click a white section in the picture.";
+ selected=-1;updateProgress();$("finishedBanner").classList.remove("show");$("sum").textContent="—";$("selected").textContent="Click a white section in the picture.";
  $("message").textContent="Click a section, solve its sum, then click the matching colour.";
 }
 function select(i){
@@ -128,6 +135,7 @@ function colourSelected(n,i){
  $("sum").textContent=`${p.a} ${op==="add"?"+":"−"} ${p.b} = ${p.answer} ✓`;
  $("message").textContent="Correct! You can click any other white section now.";
  selected=-1;updateProgress();
+ if(parts.every(part=>part.colour)){ $("finishedBanner").classList.add("show"); $("message").textContent="🎉 Finished! Brilliant colouring — you completed the whole picture!"; }
 }
 function updateProgress(){let n=parts.filter(p=>p.colour).length;$("progress").textContent=`${n} of ${parts.length} sections coloured`;}
 function start(){setKey();drawScene();$("sceneBtns").innerHTML="";sceneNames.forEach((n,i)=>{let b=document.createElement("button");b.textContent=n;b.classList.toggle("active",i===scene);b.onclick=()=>{scene=i;start()};$("sceneBtns").append(b)})}
