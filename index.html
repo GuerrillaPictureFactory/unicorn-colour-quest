@@ -3,16 +3,14 @@
 :root{--ink:#3e2b50;--purple:#7546a4;--pale:#f6edfc}*{box-sizing:border-box}
 body{margin:0;background:#f2e8fb;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
 header{text-align:center;padding:10px}h1{margin:0;color:var(--purple);font-size:clamp(1.8rem,4vw,2.5rem)}
-main{max-width:1320px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,.75fr);gap:12px}
+main{max-width:1480px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(300px,.82fr);gap:12px;align-items:start}
 .panel{background:#fff;border:2px solid #e1d0ee;border-radius:18px;padding:12px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}.group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border:2px solid #eadcf3;border-radius:12px;padding:6px}.group b{font-size:.9rem;margin:0 4px}
 button{font:inherit;font-weight:800;color:var(--ink);background:#fff;border:2px solid #d9c5e8;border-radius:10px;padding:8px 10px;cursor:pointer}
 button.active{background:var(--purple);color:white;border-color:var(--purple)}button:disabled{opacity:.45;cursor:default}
 #sceneTitle{font-weight:900;margin:4px 0 8px}
-#stage{position:relative;width:100%;border:2px solid #d9bce9;border-radius:13px;overflow:hidden;background:white;line-height:0;display:flex;align-items:center;justify-content:center}
-#pic{display:block;width:auto;height:auto;max-width:100%;max-height:min(62svh,calc(100dvh - 255px));touch-action:pan-y}
-@media(max-width:850px){#pic{max-height:55svh}}
-@media(max-height:700px) and (min-width:851px){#pic{max-height:54svh}}
+#stage{position:relative;width:100%;border:2px solid #d9bce9;border-radius:13px;overflow:hidden;background:white;line-height:0}
+#pic{display:block;width:100%;height:auto;touch-action:pan-y}
 #progress{font-weight:900;margin-top:8px}
 .sceneButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px}.sceneButtons button{font-size:.9rem}
 #key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -27,15 +25,16 @@ button.active{background:var(--purple);color:white;border-color:var(--purple)}bu
 </style></head><body>
 <header><h1>🦄 Ella's Unicorn Game ✨</h1></header>
 <main><section class="panel">
-<div class="controls">
- <div class="group"><b>Maths</b><button id="add" class="active">＋ Addition</button><button id="sub">− Subtraction</button></div>
- <div class="group"><b>Numbers</b><button class="range active" data-n="5">Up to 5</button><button class="range" data-n="10">Up to 10</button><button class="range" data-n="15">Up to 15</button><button class="range" data-n="20">Up to 20</button></div>
-</div>
 <div id="sceneTitle">Scene 1 · Rainbow Meadow</div>
 <div id="stage"><canvas id="pic" width="720" height="720" aria-label="Click a white colouring section"></canvas></div>
-<div id="progress">0 sections coloured</div><div class="sceneButtons" id="sceneButtons"></div>
+<div id="progress">0 sections coloured</div>
 </section>
-<aside class="panel"><h2 style="margin:0 0 8px">🎨 Colour key</h2><div id="key"></div>
+<aside class="panel"><div id="options">
+ <div class="group"><b>Maths</b><button id="add" class="active">＋ Addition</button><button id="sub">− Subtraction</button></div>
+ <div class="group"><b>Number range</b><button class="range active" data-n="5">Up to 5</button><button class="range" data-n="10">Up to 10</button><button class="range" data-n="15">Up to 15</button><button class="range" data-n="20">Up to 20</button></div>
+ <div><b>Choose a scene</b><div class="sceneButtons" id="sceneButtons"></div></div>
+ <div><h2 style="margin:0 0 8px">🎨 Colour key</h2><div id="key"></div></div>
+</div>
 <div id="selected">Click a white section in the picture.</div><div id="sum">—</div>
 <div id="message">Work out the sum, then click its answer in the colour key. You can change sections whenever you like.</div>
 <button id="reset" style="width:100%;margin-top:9px">Start this picture again</button>
@@ -52,10 +51,9 @@ const colours=[["Pink","#f5a5d2"],["Purple","#b991e6"],["Blue","#80c8f2"],["Yell
 let scene=0,range=5,op="add",selected=null,painted=0,regions=new Map(),regionCounter=0,answers=[];
 const $=id=>document.getElementById(id),canvas=$("pic"),ctx=canvas.getContext("2d",{willReadFrequently:true});
 let base=null,overlay=null,img=new Image(),selectedMask=null,completed=new Set();
-let canvasW=720,canvasH=720,regionLabels=null,regionPixels=[],regionTotal=0,selectedMaskSet=new Set();
+let regionLabels=null,regionPixels=[],regionTotal=0,selectedMaskSet=new Set();
 function makeAnswers(){
- // "Up to N" means the answer/result never exceeds N.
- let min=op==="add"?2:0,max=range,count=Math.min(8,max-min+1);
+ let min=op==="add"?2:0,max=op==="add"?range*2:range,count=Math.min(8,max-min+1);
  answers=Array.from({length:count},(_,i)=>Math.round(min+i*(max-min)/(count-1||1)));
 }
 function drawKey(){
@@ -72,10 +70,8 @@ function loadScene(){
  $("selected").textContent="Click a white section in the picture.";$("sum").textContent="—";
  $("message").textContent="Work out the sum, then click its answer in the colour key.";
  img=new Image();img.onload=()=>{
-  canvasW=720;canvasH=Math.max(1,Math.round(720*img.naturalHeight/img.naturalWidth));
-  canvas.width=canvasW;canvas.height=canvasH;
-  ctx.clearRect(0,0,canvasW,canvasH);ctx.drawImage(img,0,0,canvasW,canvasH);
-  base=ctx.getImageData(0,0,canvasW,canvasH);overlay=ctx.createImageData(canvasW,canvasH);
+  ctx.clearRect(0,0,720,720);ctx.drawImage(img,0,0,720,720);
+  base=ctx.getImageData(0,0,720,720);overlay=ctx.createImageData(720,720);
   detectRegions();updateProgress();drawSceneButtons();
  };img.src="assets/"+scenes[scene].file;
 }
@@ -83,50 +79,54 @@ function drawSceneButtons(){
  $("sceneButtons").innerHTML="";scenes.forEach((s,i)=>{let b=document.createElement("button");b.textContent=s.name;b.classList.toggle("active",i===scene);b.onclick=()=>{scene=i;loadScene()};$("sceneButtons").append(b)});
 }
 function render(){
- let frame=new ImageData(new Uint8ClampedArray(base.data),canvasW,canvasH);
+ let frame=new ImageData(new Uint8ClampedArray(base.data),720,720);
+ // Apply coloured fills only to the white interior pixels of each region, preserving the original ink.
  for(let i=0;i<frame.data.length;i+=4){if(overlay.data[i+3]){let a=overlay.data[i+3]/255;frame.data[i]=overlay.data[i]*a+frame.data[i]*(1-a);frame.data[i+1]=overlay.data[i+1]*a+frame.data[i+1]*(1-a);frame.data[i+2]=overlay.data[i+2]*a+frame.data[i+2]*(1-a)}}
  ctx.putImageData(frame,0,0);
  if(selectedMask){
-  ctx.save();ctx.fillStyle="#ffbf00";
-  for(let i=0;i<selectedMask.length;i++){let k=selectedMask[i],x=k%canvasW,y=(k/canvasW)|0;
-   if(x>0&&x<canvasW-1&&y>0&&y<canvasH-1){
-    let edge=!selectedMaskSet.has(k-1)||!selectedMaskSet.has(k+1)||!selectedMaskSet.has(k-canvasW)||!selectedMaskSet.has(k+canvasW);
-    if(edge&&((x+y)%7<4))ctx.fillRect(x,y,2,2);
-   }
+  // Dashed yellow edge follows the exact boundary of the selected component.
+  ctx.save();ctx.fillStyle="#ffbf00";const w=720;
+  for(let i=0;i<selectedMask.length;i++){let k=selectedMask[i],x=k%w,y=(k/w)|0;
+   if(x>0&&x<719&&y>0&&y<719&&(!selectedMaskSet.has(k-1)||!selectedMaskSet.has(k+1)||!selectedMaskSet.has(k-w)||!selectedMaskSet.has(k+w))&&((x+y)%7<4))ctx.fillRect(x,y,2,2);
   }ctx.restore();
  }
 }
 function detectRegions(){
- const w=canvasW,h=canvasH,total=w*h,data=base.data;
+ const w=720,h=720,total=w*h,data=base.data;
  regionLabels=new Int32Array(total);regionLabels.fill(-1);regionPixels=[];regionTotal=0;
- const isWhite=k=>{let q=k*4;return data[q]>205&&data[q+1]>205&&data[q+2]>205};
+ // Threshold dark ink into walls, then close one-pixel gaps from anti-aliasing/JPEG edges.
+ const ink=new Uint8Array(total);
+ for(let k=0;k<total;k++){let q=k*4;ink[k]=(data[q]<175&&data[q+1]<175&&data[q+2]<175)?1:0}
+ const dil=new Uint8Array(total),closed=new Uint8Array(total);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let k=y*w+x,v=0;for(let dy=-1;dy<=1&&!v;dy++)for(let dx=-1;dx<=1;dx++)if(ink[k+dy*w+dx]){v=1;break}dil[k]=v}
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let k=y*w+x,v=1;for(let dy=-1;dy<=1&&v;dy++)for(let dx=-1;dx<=1;dx++)if(!dil[k+dy*w+dx]){v=0;break}closed[k]=v}
+ const open=new Uint8Array(total);for(let k=0;k<total;k++)open[k]=closed[k]?0:1;
  const queue=new Int32Array(total);
  for(let seed=0;seed<total;seed++){
-  if(regionLabels[seed]!==-1||!isWhite(seed))continue;
-  let head=0,tail=0;queue[tail++]=seed;regionLabels[seed]=-2;
-  while(head<tail){
-   let k=queue[head++],x=k%w,y=(k/w)|0;
+  if(regionLabels[seed]!==-1||!open[seed])continue;
+  let head=0,tail=0,touch=false;queue[tail++]=seed;regionLabels[seed]=-2;
+  while(head<tail){let k=queue[head++],x=k%w,y=(k/w)|0;if(x===0||x===w-1||y===0||y===h-1)touch=true;
    const ns=[x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1];
-   for(const n of ns)if(n>=0&&regionLabels[n]===-1&&isWhite(n)){regionLabels[n]=-2;queue[tail++]=n}
+   for(const n of ns)if(n>=0&&regionLabels[n]===-1&&open[n]){regionLabels[n]=-2;queue[tail++]=n}
   }
-  // Ignore tiny decorative gaps and huge open background areas; count every substantial enclosed colouring panel.
-  if(tail>=900&&tail<=100000){
-   const id=regionPixels.length,px=new Int32Array(tail);
-   for(let i=0;i<tail;i++){px[i]=queue[i];regionLabels[queue[i]]=id}
-   regionPixels.push(px);
-  }else{
-   for(let i=0;i<tail;i++)regionLabels[queue[i]]=-3;
-  }
+  // Keep even small enclosed regions (horn tips, flower centres, eyes); ignore only open exterior.
+  if(!touch&&tail>=12){let id=regionPixels.length,px=new Int32Array(tail);for(let i=0;i<tail;i++){px[i]=queue[i];regionLabels[queue[i]]=id}regionPixels.push(px)}
+  else for(let i=0;i<tail;i++)regionLabels[queue[i]]=-3;
  }
  regionTotal=regionPixels.length;
 }
+function getRegion(x,y){
+ const id=regionLabels?regionLabels[y*720+x]:-1;
+ if(id<0)return null;
+ return {id,mask:regionPixels[id]};
+}
 function selectAt(x,y){
- const k=y*canvasW+x,id=regionLabels?regionLabels[k]:-1;
- if(id<0){$("message").textContent="Try clicking inside a white colouring section.";return}
- let old=regions.get(id);
+ const r=getRegion(x,y);
+ if(!r){$("message").textContent="Try clicking inside a white colouring section.";return}
+ let old=regions.get(r.id);
  if(old?.done){$("message").textContent="That part is already coloured. Choose another white section.";return}
- if(!old){let ans=answers[Math.floor(Math.random()*answers.length)];old={...randomSum(ans),done:false,pixels:regionPixels[id],id};regions.set(id,old)}
- selected=old;selectedMask=old.pixels;selectedMaskSet=new Set(old.pixels);render();
+ if(!old){let ans=answers[Math.floor(Math.random()*answers.length)];old={...randomSum(ans),done:false,mask:r.mask,id:r.id};regions.set(r.id,old)}
+ selected=old;selectedMask=old.mask;selectedMaskSet=new Set(old.mask);render();
  $("selected").textContent="Selected section";
  $("sum").textContent=`${old.a} ${op==="add"?"+":"−"} ${old.b} = ?`;
  $("message").textContent="The yellow dashed outline follows the exact white area you selected. Choose its answer.";
@@ -134,15 +134,15 @@ function selectAt(x,y){
 function applyColour(v,i){
  if(!selected){$("message").textContent="Click a white section in the picture first.";return}
  if(v!==selected.ans){$("message").textContent="Not quite — try again. Your selected section stays highlighted.";return}
- const rgb=hexRgb(colours[i][1]),d=overlay.data;
- for(let j=0;j<selected.pixels.length;j++){let q=selected.pixels[j]*4;d[q]=rgb[0];d[q+1]=rgb[1];d[q+2]=rgb[2];d[q+3]=220}
+ const rgb=hexRgb(colours[i][1]),d=overlay.data,m=selected.mask;
+ for(let j=0;j<m.length;j++){let q=m[j]*4;d[q]=rgb[0];d[q+1]=rgb[1];d[q+2]=rgb[2];d[q+3]=210}
  selected.done=true;painted++;selectedMask=null;selectedMaskSet.clear();selected=null;render();updateProgress();
  $("sum").textContent=`Correct! ${v} = ${colours[i][0]}`;$("message").textContent="Lovely colouring! Choose another white section.";
  if(regionTotal>0&&painted===regionTotal){$("finished").classList.add("show");$("message").textContent="Finished! Brilliant work!"}
 }
 function hexRgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
 function updateProgress(){$("progress").textContent=`${painted} of ${regionTotal} sections coloured`}
-canvas.addEventListener("click",e=>{let r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*canvasW/r.width),y=Math.floor((e.clientY-r.top)*canvasH/r.height);selectAt(Math.max(0,Math.min(canvasW-1,x)),Math.max(0,Math.min(canvasH-1,y)))});
+canvas.addEventListener("click",e=>{let r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*720/r.width),y=Math.floor((e.clientY-r.top)*720/r.height);selectAt(Math.max(0,Math.min(719,x)),Math.max(0,Math.min(719,y)))});
 $("add").onclick=()=>{op="add";$("add").classList.add("active");$("sub").classList.remove("active");drawKey();loadScene()};
 $("sub").onclick=()=>{op="sub";$("sub").classList.add("active");$("add").classList.remove("active");drawKey();loadScene()};
 document.querySelectorAll(".range").forEach(b=>b.onclick=()=>{range=+b.dataset.n;document.querySelectorAll(".range").forEach(q=>q.classList.toggle("active",q===b));drawKey();loadScene()});
