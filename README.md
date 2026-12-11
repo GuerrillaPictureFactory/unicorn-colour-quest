@@ -1,6 +1,10 @@
-# Ella's Unicorn Game — artwork rebuild
+# Ella's Unicorn Game
 
-Four scene backdrops: meadow, castle, rainbow/clouds, and river/trees. The unicorn is drawn as a cartoon SVG with 16 white colouring panels. Every interactive panel uses the same closed SVG path for its visible outline, selected dashed outline, and click target. Gameplay includes addition/subtraction, visible number-range buttons, a single colour key, selection switching, and a FINISHED overlay.
+Four distinct detailed unicorn colouring scenes: rainbow meadow, castle kingdom, enchanted woodland, and river/waterfall.
 
-## Publish
-Upload `index.html` to the root of the GitHub Pages repository, replacing the existing file, then commit to `main`.
+The game uses the original line-art image pixels as the colouring map. Clicking an enclosed white area flood-fills that exact connected area; the yellow dashed selection is drawn from the same pixel mask, so it follows the actual artwork boundary rather than an approximate overlay. The image's black outlines are preserved above the colour fill.
+
+Features: addition/subtraction, visible number range buttons (5, 10, 15, 20), one colour key, change selection at any time, progress and FINISHED message.
+
+## Publish on GitHub Pages
+Extract the ZIP. Upload `index.html` and the entire `assets` folder to the repository root, replacing the old files, then commit to `main`.
