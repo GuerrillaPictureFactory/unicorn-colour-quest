@@ -1,11 +1,11 @@
-# Ella's Unicorn Game — Version 4
+# Ella's Unicorn Game — Version 5
 
-- Click an uncoloured section to select it; the selected section is outlined in yellow.
-- You can change your mind by clicking a different uncoloured section at any time.
-- Work out the sum and click the matching answer in the single colour key.
-- Correct answers fill the selected section; incorrect answers leave it selected.
-- Addition or subtraction and number ranges 5, 10, 15, or 20 can be selected.
-- Some artwork is already coloured; the white panels are the interactive areas.
+- Four different scenes: meadow, castle, rainbow/clouds, and river/trees.
+- All 16 interactive panels start white.
+- The exact SVG path is both the clickable area and the dashed selection outline.
+- Click another white panel at any time to change selection.
+- Addition/subtraction and number ranges 5, 10, 15, 20 are visible buttons.
+- One colour key; choose the answer to fill the selected panel.
 
-## GitHub Pages upload
-Unzip the package. In the repository choose Add file → Upload files. Upload `index.html` and the complete `assets` folder, then commit to `main`. In Settings → Pages, use Deploy from a branch, `main`, `/(root)`.
+## GitHub Pages
+Unzip this package. Upload `index.html` to the repository root, replacing the previous file. No external assets are required. Commit to `main` and let GitHub Pages redeploy.
